@@ -247,53 +247,63 @@
       border-left: 3px solid #3cd070;
     }
 
-    /* Compact Right-Side Vertical Toolbar & Hover Tooltips */
+    /* Compact Left-Side HUD Panels & Vertical Toolbar */
+    .hud-compact-panel {
+      background: linear-gradient(180deg, rgba(24, 31, 49, 0.92) 0%, rgba(14, 18, 30, 0.94) 100%);
+      border: 2px solid #d4a853;
+      box-shadow:
+        inset 0 0 0 1px #090c14,
+        0 6px 16px rgba(0, 0, 0, 0.75);
+      border-radius: 5px;
+    }
+
     .vertical-toolbar-btn {
       position: relative;
-      width: 44px;
-      height: 44px;
+      width: clamp(34px, 3.4vw, 38px);
+      height: clamp(34px, 3.4vw, 38px);
       display: flex;
       align-items: center;
       justify-content: center;
-      background: linear-gradient(180deg, rgba(44, 55, 84, 0.94) 0%, rgba(22, 28, 44, 0.96) 100%);
-      border: 2px solid #8fa3cf;
-      border-radius: 6px;
+      background: linear-gradient(180deg, rgba(36, 46, 72, 0.92) 0%, rgba(18, 23, 38, 0.95) 100%);
+      border: 1.5px solid #8fa3cf;
+      border-radius: 5px;
       color: #f6f2e9;
       box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.2),
-        0 3px 0 #090c14,
-        0 6px 14px rgba(0, 0, 0, 0.65);
+        inset 0 1px 0 rgba(255, 255, 255, 0.18),
+        0 2px 0 #090c14,
+        0 4px 10px rgba(0, 0, 0, 0.6);
       transition: transform 0.1s ease, border-color 0.14s ease, background 0.14s ease, box-shadow 0.14s ease;
       cursor: pointer;
     }
 
     .vertical-toolbar-btn:hover,
     .vertical-toolbar-btn.active-tool {
-      background: linear-gradient(180deg, rgba(72, 88, 130, 0.98) 0%, rgba(37, 46, 71, 0.98) 100%);
+      background: linear-gradient(180deg, rgba(68, 84, 126, 0.98) 0%, rgba(35, 44, 68, 0.98) 100%);
       border-color: #f7ce68;
       box-shadow:
-        inset 0 1px 0 rgba(255, 240, 180, 0.4),
-        0 3px 0 #090c14,
-        0 0 12px rgba(247, 206, 104, 0.35);
-      transform: translateX(-2px);
+        inset 0 1px 0 rgba(255, 240, 180, 0.38),
+        0 2px 0 #090c14,
+        0 0 10px rgba(247, 206, 104, 0.32);
+      transform: translateX(2px);
     }
 
     .vertical-toolbar-btn:active {
       transform: translateY(1px);
     }
 
+    /* Tooltips open to the RIGHT of the left-side toolbar so they never clip outside the viewport */
     .toolbar-tooltip {
       position: absolute;
-      right: calc(100% + 10px);
+      left: calc(100% + 8px);
       top: 50%;
-      transform: translateY(-50%) translateX(4px);
+      transform: translateY(-50%) translateX(-4px);
       background: linear-gradient(180deg, #1d2538 0%, #101522 100%);
-      border: 2px solid #f7ce68;
+      border: 1.5px solid #f7ce68;
       color: #fef3c7;
-      padding: 3px 10px;
+      padding: 2px 8px;
       border-radius: 4px;
-      font-size: 16px;
-      line-height: 1.1;
+      font-size: 14px;
+      line-height: 1.15;
       white-space: nowrap;
       pointer-events: none;
       opacity: 0;
@@ -305,6 +315,40 @@
     .vertical-toolbar-btn:hover .toolbar-tooltip {
       opacity: 1;
       transform: translateY(-50%) translateX(0);
+    }
+
+    /* Centralized Compact Area Transition & Next Area Notification (300-356px x 75-108px, Non-Blocking) */
+    .area-notif-container {
+      position: absolute;
+      top: 46px;
+      left: 50%;
+      transform: translate(-50%, -10px);
+      width: clamp(280px, 33vw, 348px);
+      max-width: 356px;
+      min-height: 76px;
+      max-height: 108px;
+      z-index: 35;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.24s cubic-bezier(0.22, 1, 0.36, 1), transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .area-notif-container.area-notif-visible {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    .area-notif-panel {
+      background:
+        radial-gradient(circle at 50% 0%, rgba(247, 206, 104, 0.12) 0%, transparent 72%),
+        linear-gradient(180deg, rgba(24, 31, 50, 0.94) 0%, rgba(13, 17, 29, 0.96) 100%);
+      border: 1.5px solid #e5b95c;
+      box-shadow:
+        inset 0 0 0 1px #090c14,
+        0 6px 18px rgba(0, 0, 0, 0.78);
+      border-radius: 5px;
+      padding: 8px 12px;
+      overflow: hidden;
     }
   </style>
 </head>
@@ -409,224 +453,220 @@
     </div>
 
     <!-- ================================================================= -->
-    <!-- IN-GAME HUD (Clean Minimal HUD + Right-Side Vertical Toolbar)     -->
+    <!-- IN-GAME HUD (Compact Left-Side Profile + Left Vertical Toolbar)   -->
     <!-- ================================================================= -->
-    <div id="hud-layer" class="absolute inset-0 z-20 pointer-events-none hidden flex-col justify-between p-3 sm:p-5 lg:p-6">
-      <!-- TOP HUD ROW: Top-Left Player Status | Top-Center Location | Top-Right Quest & Minimap -->
-      <div class="grid grid-cols-1 md:grid-cols-12 items-start gap-3 w-full">
-        
-        <!-- TOP LEFT (Cols 1-4): Player Portrait, Name, Level, EXP & Wisdom Score -->
-        <div class="md:col-span-4 flex items-start justify-start">
-          <div class="rpg-window px-3.5 py-3 flex items-center gap-3.5 pointer-events-auto shadow-xl max-w-full">
-            <div class="relative w-14 h-14 sm:w-16 sm:h-16 rpg-subpanel flex items-center justify-center overflow-hidden shrink-0 border-2 border-amber-400">
+    <div id="hud-layer" class="absolute inset-0 z-20 pointer-events-none hidden flex-col justify-between p-2.5 sm:p-3.5">
+      <!-- TOP & SIDE HUD LAYOUT CONTAINER -->
+      <div class="w-full flex items-start justify-between gap-2 sm:gap-4">
+
+        <!-- ============================================================= -->
+        <!-- STRICT LEFT HUD CONTAINER:                                    -->
+        <!--   1) Compact Player Profile (Top-Left)                        -->
+        <!--   2) Spacing (Flex Gap)                                       -->
+        <!--   3) Compact Vertical Shortcut Toolbar (Below Profile)        -->
+        <!-- ============================================================= -->
+        <div id="left-hud-container" class="flex flex-col items-start gap-2.5 sm:gap-3 shrink-0 pointer-events-none z-20">
+          
+          <!-- 1. COMPACT PLAYER PROFILE PANEL -->
+          <div id="hud-player-profile" class="hud-compact-panel px-2.5 py-2 flex items-center gap-2.5 pointer-events-auto w-[196px] sm:w-[216px]">
+            <!-- Smaller Portrait & Level Indicator -->
+            <div class="relative w-9 h-9 sm:w-10 sm:h-10 rpg-subpanel flex items-center justify-center overflow-hidden shrink-0 border border-amber-400/90">
               <canvas id="hud-portrait-canvas" width="32" height="32" class="w-full h-full"></canvas>
-              <span id="hud-level-badge" class="absolute bottom-0 right-0 bg-amber-500 text-slate-950 font-pixel-title text-[10px] px-1.5 py-0.5 leading-none">
+              <span id="hud-level-badge" class="absolute bottom-0 right-0 bg-amber-500 text-slate-950 font-pixel-title text-[8px] px-1 py-[1px] leading-none">
                 LV1
               </span>
             </div>
 
-            <div class="flex flex-col min-w-[175px] sm:min-w-[215px]">
-              <div class="flex items-center justify-between gap-2">
-                <span id="hud-player-name" class="text-amber-300 font-bold text-xl sm:text-2xl leading-none truncate">Rayyan</span>
-                <span id="hud-title-rank" class="text-xs sm:text-sm px-2 py-0.5 rounded bg-emerald-900/80 text-emerald-300 border border-emerald-500/40 shrink-0">
-                  Seeker
-                </span>
+            <!-- Compact Name, Rank, Thin EXP Bar & Wisdom Counters -->
+            <div class="flex flex-col flex-1 min-w-0">
+              <div class="flex items-center justify-between gap-1">
+                <span id="hud-player-name" class="text-amber-300 font-bold text-base sm:text-lg leading-none truncate">Rayyan</span>
+                <div class="flex items-center gap-1 shrink-0">
+                  <span id="hud-title-rank" class="text-[11px] px-1.5 py-0.2 rounded bg-emerald-950/90 text-emerald-300 border border-emerald-500/40 leading-tight">
+                    Seeker
+                  </span>
+                  <button id="btn-hud-mute" type="button" class="w-5 h-5 rounded bg-slate-900/90 border border-slate-600 hover:border-amber-400 flex items-center justify-center text-[11px] leading-none cursor-pointer" aria-label="Audio">
+                    <span id="hud-mute-icon">🔊</span>
+                  </button>
+                </div>
               </div>
 
-              <!-- Knowledge EXP Bar -->
-              <div class="mt-2">
-                <div class="flex justify-between text-xs sm:text-sm text-slate-200 leading-none mb-1">
-                  <span id="ui-hud-exp-label">KNOWLEDGE EXP</span>
+              <!-- Thin Knowledge EXP Bar -->
+              <div class="mt-1">
+                <div class="flex justify-between text-[11px] text-slate-300 leading-none mb-0.5">
+                  <span id="ui-hud-exp-label" class="truncate">EXP</span>
                   <span id="hud-exp-text" class="font-semibold text-cyan-300">0 / 100</span>
                 </div>
-                <div class="w-full h-3 bg-slate-950 rounded-sm overflow-hidden border border-slate-600 p-[1px]">
+                <div class="w-full h-1.5 bg-slate-950 rounded-sm overflow-hidden border border-slate-700">
                   <div id="hud-exp-bar" class="h-full bg-gradient-to-r from-cyan-400 to-emerald-400 transition-all duration-300" style="width: 0%"></div>
                 </div>
               </div>
 
-              <!-- Wisdom Points & Chapters Restored -->
-              <div class="flex items-center justify-between mt-2 pt-1 border-t border-slate-700/70 text-xs sm:text-sm">
-                <span class="text-amber-300 flex items-center gap-1">
-                  <span>✦</span> <span id="ui-hud-wisdom-label">Wisdom Score:</span> <strong id="hud-faith-points" class="text-white">0</strong>
+              <!-- Compact Wisdom Score & Restored Chapters Row -->
+              <div class="flex items-center justify-between mt-1 pt-0.5 border-t border-slate-800/90 text-[11px] leading-none">
+                <span class="text-amber-300 flex items-center gap-1 truncate">
+                  <span>✦</span> <span id="ui-hud-wisdom-label" class="truncate">Wisdom:</span> <strong id="hud-faith-points" class="text-white">0</strong>
                 </span>
-                <span class="text-cyan-300 flex items-center gap-1">
+                <span class="text-cyan-300 flex items-center gap-0.5 shrink-0">
                   <span>📜</span> <strong id="hud-chapters-count">0/5</strong>
                 </span>
               </div>
             </div>
           </div>
-        </div>
 
-        <!-- TOP CENTER (Cols 5-7): Region & Sub-District Banner -->
-        <div class="md:col-span-4 hidden md:flex flex-col items-center justify-start pointer-events-auto">
-          <div class="rpg-window px-5 py-2 flex flex-col items-center text-center shadow-lg">
-            <div class="flex items-center gap-2">
-              <span class="text-amber-400 text-xs">✦</span>
-              <span id="hud-chapter-label" class="text-xs sm:text-sm uppercase tracking-widest text-amber-300 font-semibold">CHAPTER 1</span>
-              <span class="text-amber-400 text-xs">✦</span>
-            </div>
-            <span id="hud-region-name" class="font-pixel-title text-xs lg:text-sm text-white tracking-wide mt-0.5">CITY OF KNOWLEDGE</span>
-            <span id="hud-subdistrict-name" class="text-xs sm:text-sm text-cyan-300 tracking-wide mt-0.5">Observatory Plaza</span>
+          <!-- 2. COMPACT VERTICAL SHORTCUT TOOLBAR (Strictly Below Profile on Left) -->
+          <div id="hud-vertical-toolbar" class="hud-compact-panel p-1.5 flex flex-col items-center gap-1.5 pointer-events-auto">
+            <!-- 1. Inventory / Bag -->
+            <button data-menu="inventory" class="hud-menu-btn vertical-toolbar-btn" aria-label="Inventory">
+              <svg class="w-4 h-4 sm:w-[18px] sm:h-[18px]" viewBox="0 0 16 16" fill="none" shape-rendering="crispEdges">
+                <rect x="5" y="2" width="6" height="2" fill="#f7ce68"/>
+                <rect x="3" y="4" width="10" height="10" fill="#b45309"/>
+                <rect x="4" y="5" width="8" height="8" fill="#d97706"/>
+                <rect x="3" y="7" width="10" height="2" fill="#78350f"/>
+                <rect x="7" y="7" width="2" height="3" fill="#fef08a"/>
+              </svg>
+              <span id="ui-hud-btn-bag" class="toolbar-tooltip">Inventory</span>
+            </button>
+
+            <!-- 2. Quest Journal -->
+            <button data-menu="journal" class="hud-menu-btn vertical-toolbar-btn" aria-label="Quest Journal">
+              <svg class="w-4 h-4 sm:w-[18px] sm:h-[18px]" viewBox="0 0 16 16" fill="none" shape-rendering="crispEdges">
+                <rect x="3" y="2" width="10" height="12" fill="#f59e0b"/>
+                <rect x="4" y="3" width="8" height="10" fill="#fef3c7"/>
+                <rect x="5" y="5" width="6" height="1" fill="#92400e"/>
+                <rect x="5" y="7" width="6" height="1" fill="#92400e"/>
+                <rect x="5" y="9" width="4" height="1" fill="#92400e"/>
+                <rect x="2" y="4" width="2" height="2" fill="#b45309"/>
+                <rect x="2" y="10" width="2" height="2" fill="#b45309"/>
+              </svg>
+              <span id="ui-hud-btn-quests" class="toolbar-tooltip">Quest Journal</span>
+            </button>
+
+            <!-- 3. World Map -->
+            <button data-menu="map" class="hud-menu-btn vertical-toolbar-btn" aria-label="World Map">
+              <svg class="w-4 h-4 sm:w-[18px] sm:h-[18px]" viewBox="0 0 16 16" fill="none" shape-rendering="crispEdges">
+                <rect x="2" y="3" width="12" height="10" fill="#d97706"/>
+                <rect x="3" y="4" width="10" height="8" fill="#fde68a"/>
+                <rect x="4" y="5" width="4" height="3" fill="#34d399"/>
+                <rect x="8" y="7" width="4" height="4" fill="#38bdf8"/>
+                <rect x="6" y="6" width="2" height="2" fill="#ef4444"/>
+              </svg>
+              <span id="ui-hud-btn-map" class="toolbar-tooltip">World Map</span>
+            </button>
+
+            <!-- 4. Codex / Book of Wisdom -->
+            <button data-menu="codex" class="hud-menu-btn vertical-toolbar-btn" aria-label="Codex">
+              <svg class="w-4 h-4 sm:w-[18px] sm:h-[18px]" viewBox="0 0 16 16" fill="none" shape-rendering="crispEdges">
+                <rect x="2" y="3" width="12" height="10" fill="#f7ce68"/>
+                <rect x="3" y="4" width="4" height="8" fill="#1e40af"/>
+                <rect x="9" y="4" width="4" height="8" fill="#1d4ed8"/>
+                <rect x="7" y="4" width="2" height="8" fill="#93c5fd"/>
+                <rect x="4" y="6" width="2" height="2" fill="#fef08a"/>
+                <rect x="10" y="6" width="2" height="2" fill="#fef08a"/>
+              </svg>
+              <span id="ui-hud-btn-codex" class="toolbar-tooltip">Codex</span>
+            </button>
+
+            <!-- 5. Settings -->
+            <button data-menu="pause" class="hud-menu-btn vertical-toolbar-btn" aria-label="Settings">
+              <svg class="w-4 h-4 sm:w-[18px] sm:h-[18px]" viewBox="0 0 16 16" fill="none" shape-rendering="crispEdges">
+                <rect x="7" y="2" width="2" height="2" fill="#94a3b8"/>
+                <rect x="7" y="12" width="2" height="2" fill="#94a3b8"/>
+                <rect x="2" y="7" width="2" height="2" fill="#94a3b8"/>
+                <rect x="12" y="7" width="2" height="2" fill="#94a3b8"/>
+                <rect x="4" y="4" width="8" height="8" fill="#cbd5e1"/>
+                <rect x="6" y="6" width="4" height="4" fill="#1e293b"/>
+              </svg>
+              <span id="ui-hud-btn-settings" class="toolbar-tooltip">Settings</span>
+            </button>
           </div>
         </div>
 
-        <!-- TOP RIGHT (Cols 8-12): Active Quest Tracker & Live Pixel Minimap -->
-        <div class="md:col-span-4 flex items-start justify-end gap-2.5 pointer-events-auto">
-          <!-- Active Quest Tracker Box -->
-          <div id="hud-quest-tracker" class="rpg-window px-3.5 py-2.5 w-full max-w-[270px] sm:max-w-[310px] cursor-pointer hover:border-amber-300 transition shadow-xl">
-            <div class="flex items-center justify-between text-xs text-amber-300 uppercase tracking-wider border-b border-slate-700 pb-1 mb-1.5">
-              <span id="hud-tracker-type" class="font-bold">★ MAIN QUEST</span>
-              <div class="flex items-center gap-1.5">
-                <span id="hud-tracker-progress" class="px-1.5 py-0.5 rounded bg-slate-900 text-cyan-300 border border-cyan-500/30 text-[11px]">Step 1/7</span>
-                <span id="hud-tracker-region" class="text-slate-400">CH.1</span>
+        <!-- ============================================================= -->
+        <!-- TOP CENTER: Compact Region & Sub-District Banner              -->
+        <!-- ============================================================= -->
+        <div class="hidden md:flex flex-col items-center justify-start pointer-events-none shrink-0 mx-auto">
+          <div class="hud-compact-panel px-3.5 py-1.5 flex flex-col items-center text-center">
+            <div class="flex items-center gap-1.5 leading-none">
+              <span class="text-amber-400 text-[10px]">✦</span>
+              <span id="hud-chapter-label" class="text-[11px] uppercase tracking-widest text-amber-300 font-semibold">CHAPTER 1</span>
+              <span class="text-slate-500 text-[10px]">•</span>
+              <span id="hud-region-name" class="font-pixel-title text-[10px] text-white tracking-wide">CITY OF KNOWLEDGE</span>
+              <span class="text-amber-400 text-[10px]">✦</span>
+            </div>
+            <span id="hud-subdistrict-name" class="text-xs text-cyan-300 tracking-wide leading-tight mt-0.5">Observatory Plaza</span>
+          </div>
+        </div>
+
+        <!-- ============================================================= -->
+        <!-- TOP RIGHT: Compact Quest Tracker & Live Pixel Minimap         -->
+        <!-- ============================================================= -->
+        <div id="right-hud-container" class="flex items-start justify-end gap-2 pointer-events-auto shrink-0">
+          <!-- Compact Active Quest Tracker Box -->
+          <div id="hud-quest-tracker" class="hud-compact-panel px-2.5 py-2 w-[185px] sm:w-[225px] cursor-pointer hover:border-amber-300 transition">
+            <div class="flex items-center justify-between text-[11px] text-amber-300 uppercase tracking-wider border-b border-slate-700/80 pb-0.5 mb-1">
+              <span id="hud-tracker-type" class="font-bold truncate">★ MAIN QUEST</span>
+              <div class="flex items-center gap-1 shrink-0">
+                <span id="hud-tracker-progress" class="px-1 py-0.2 rounded bg-slate-900 text-cyan-300 border border-cyan-500/30 text-[10px]">Step 1/7</span>
+                <span id="hud-tracker-region" class="text-slate-400 text-[10px]">CH.1</span>
               </div>
             </div>
-            <div id="hud-quest-title" class="text-lg sm:text-xl font-bold text-white leading-tight">
+            <div id="hud-quest-title" class="text-sm sm:text-base font-bold text-white leading-tight truncate">
               Signs of Ulil Albab
             </div>
-            <div id="hud-quest-objective" class="text-sm sm:text-base text-emerald-300 leading-snug mt-1">
+            <div id="hud-quest-objective" class="text-xs sm:text-sm text-emerald-300 leading-snug mt-0.5 line-clamp-2">
               • Speak with Master Al-Farisi at the Grand Observatory
             </div>
-            <!-- Quest Step Progress Bar -->
-            <div class="w-full h-1.5 bg-slate-950 rounded-sm overflow-hidden border border-slate-700 mt-2">
+            <!-- Thin Quest Step Progress Bar -->
+            <div class="w-full h-1 bg-slate-950 rounded-sm overflow-hidden border border-slate-700 mt-1.5">
               <div id="hud-quest-progress-bar" class="h-full bg-gradient-to-r from-amber-400 to-emerald-400 transition-all duration-300" style="width: 15%"></div>
             </div>
           </div>
 
-          <!-- Live Pixel-Art Minimap Widget -->
-          <div id="hud-minimap-box" class="rpg-window p-2 hidden xl:flex flex-col items-center cursor-pointer hover:border-amber-300 transition shrink-0 shadow-xl">
-            <div class="w-full flex items-center justify-between text-xs text-amber-300 px-0.5 mb-1">
-              <span id="ui-hud-minimap-label" class="font-bold">MINIMAP</span>
+          <!-- Compact Live Pixel-Art Minimap Widget -->
+          <div id="hud-minimap-box" class="hud-compact-panel p-1.5 hidden lg:flex flex-col items-center cursor-pointer hover:border-amber-300 transition shrink-0">
+            <div class="w-full flex items-center justify-between text-[10px] text-amber-300 px-0.5 mb-0.5 leading-none">
+              <span id="ui-hud-minimap-label" class="font-bold">MAP</span>
               <span id="hud-coords-text" class="text-cyan-300">12,14</span>
             </div>
-            <div class="relative rpg-subpanel border border-amber-500/50 overflow-hidden" style="width: 112px; height: 84px;">
+            <div class="relative rpg-subpanel border border-amber-500/50 overflow-hidden" style="width: 88px; height: 66px;">
               <canvas id="hud-minimap-canvas" width="112" height="84" class="w-full h-full block"></canvas>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- RIGHT-SIDE VERTICAL HUD SHORTCUT TOOLBAR -->
-      <div id="hud-vertical-toolbar" class=" absolute right-3 sm:right-5 top-1/2 -translate-y-1/2 z-20 pointer-events-auto">
-        <div class="rpg-window p-2 flex flex-col items-center gap-2.5 shadow-2xl bg-[#101524]/90 border-2 border-amber-400/80">
-          <!-- 1. Inventory / Bag -->
-          <button data-menu="inventory" class="hud-menu-btn vertical-toolbar-btn" aria-label="Inventory">
-            <svg class="w-6 h-6" viewBox="0 0 16 16" fill="none" shape-rendering="crispEdges">
-              <rect x="5" y="2" width="6" height="2" fill="#f7ce68"/>
-              <rect x="3" y="4" width="10" height="10" fill="#b45309"/>
-              <rect x="4" y="5" width="8" height="8" fill="#d97706"/>
-              <rect x="3" y="7" width="10" height="2" fill="#78350f"/>
-              <rect x="7" y="7" width="2" height="3" fill="#fef08a"/>
-            </svg>
-            <span id="ui-hud-btn-bag" class="toolbar-tooltip">Inventory</span>
-          </button>
-
-          <!-- 2. Quest Journal -->
-          <button data-menu="journal" class="hud-menu-btn vertical-toolbar-btn" aria-label="Quest Journal">
-            <svg class="w-6 h-6" viewBox="0 0 16 16" fill="none" shape-rendering="crispEdges">
-              <rect x="3" y="2" width="10" height="12" fill="#f59e0b"/>
-              <rect x="4" y="3" width="8" height="10" fill="#fef3c7"/>
-              <rect x="5" y="5" width="6" height="1" fill="#92400e"/>
-              <rect x="5" y="7" width="6" height="1" fill="#92400e"/>
-              <rect x="5" y="9" width="4" height="1" fill="#92400e"/>
-              <rect x="2" y="4" width="2" height="2" fill="#b45309"/>
-              <rect x="2" y="10" width="2" height="2" fill="#b45309"/>
-            </svg>
-            <span id="ui-hud-btn-quests" class="toolbar-tooltip">Quest Journal</span>
-          </button>
-
-          <!-- 3. World Map -->
-          <button data-menu="map" class="hud-menu-btn vertical-toolbar-btn" aria-label="World Map">
-            <svg class="w-6 h-6" viewBox="0 0 16 16" fill="none" shape-rendering="crispEdges">
-              <rect x="2" y="3" width="12" height="10" fill="#d97706"/>
-              <rect x="3" y="4" width="10" height="8" fill="#fde68a"/>
-              <rect x="4" y="5" width="4" height="3" fill="#34d399"/>
-              <rect x="8" y="7" width="4" height="4" fill="#38bdf8"/>
-              <rect x="6" y="6" width="2" height="2" fill="#ef4444"/>
-            </svg>
-            <span id="ui-hud-btn-map" class="toolbar-tooltip">World Map</span>
-          </button>
-
-          <!-- 4. Codex / Book of Wisdom -->
-          <button data-menu="codex" class="hud-menu-btn vertical-toolbar-btn" aria-label="Codex">
-            <svg class="w-6 h-6" viewBox="0 0 16 16" fill="none" shape-rendering="crispEdges">
-              <rect x="2" y="3" width="12" height="10" fill="#f7ce68"/>
-              <rect x="3" y="4" width="4" height="8" fill="#1e40af"/>
-              <rect x="9" y="4" width="4" height="8" fill="#1d4ed8"/>
-              <rect x="7" y="4" width="2" height="8" fill="#93c5fd"/>
-              <rect x="4" y="6" width="2" height="2" fill="#fef08a"/>
-              <rect x="10" y="6" width="2" height="2" fill="#fef08a"/>
-            </svg>
-            <span id="ui-hud-btn-codex" class="toolbar-tooltip">Codex</span>
-          </button>
-
-          <!-- 5. Achievements -->
-          <button data-menu="achievements" class="hud-menu-btn vertical-toolbar-btn" aria-label="Achievements">
-            <svg class="w-6 h-6" viewBox="0 0 16 16" fill="none" shape-rendering="crispEdges">
-              <rect x="4" y="2" width="8" height="6" fill="#facc15"/>
-              <rect x="3" y="3" width="1" height="3" fill="#eab308"/>
-              <rect x="12" y="3" width="1" height="3" fill="#eab308"/>
-              <rect x="6" y="8" width="4" height="2" fill="#ca8a04"/>
-              <rect x="7" y="10" width="2" height="2" fill="#eab308"/>
-              <rect x="5" y="12" width="6" height="2" fill="#78350f"/>
-            </svg>
-            <span id="ui-hud-btn-ach" class="toolbar-tooltip">Achievements</span>
-          </button>
-
-          <div class="w-7 h-[1px] bg-slate-600/80 my-0.5"></div>
-
-          <!-- 6. Audio Toggle -->
-          <button id="btn-hud-mute" class="vertical-toolbar-btn text-lg" aria-label="Audio">
-            <span id="hud-mute-icon">🔊</span>
-            <span id="ui-hud-btn-audio" class="toolbar-tooltip">Audio</span>
-          </button>
-
-          <!-- 7. Settings -->
-          <button data-menu="pause" class="hud-menu-btn vertical-toolbar-btn" aria-label="Settings">
-            <svg class="w-6 h-6" viewBox="0 0 16 16" fill="none" shape-rendering="crispEdges">
-              <rect x="7" y="2" width="2" height="2" fill="#94a3b8"/>
-              <rect x="7" y="12" width="2" height="2" fill="#94a3b8"/>
-              <rect x="2" y="7" width="2" height="2" fill="#94a3b8"/>
-              <rect x="12" y="7" width="2" height="2" fill="#94a3b8"/>
-              <rect x="4" y="4" width="8" height="8" fill="#cbd5e1"/>
-              <rect x="6" y="6" width="4" height="4" fill="#1e293b"/>
-            </svg>
-            <span id="ui-hud-btn-settings" class="toolbar-tooltip">Settings</span>
-          </button>
-        </div>
-      </div>
-
       <!-- BOTTOM HUD ROW: Contextual Interaction Indicator & Mobile Touch D-Pad -->
-      <div id="hud-bottom-bar" class="w-full flex flex-col gap-2">
-        <!-- Context Interaction Prompt (Clean Contextual Badge — No Keyboard Clutter) -->
-        <div class="w-full flex flex-col items-center pointer-events-none mb-1">
-          <div id="interaction-prompt" class="hidden animate-prompt rpg-window px-4 py-1.5 text-lg sm:text-xl text-amber-200 border-2 border-amber-400 shadow-2xl flex items-center gap-2">
-            <span class="text-amber-400 text-sm">✦</span>
+      <div id="hud-bottom-bar" class="w-full flex flex-col gap-1.5 pl-12 sm:pl-14 pr-2">
+        <!-- Context Interaction Prompt (Offset from left toolbar so it never overlaps) -->
+        <div class="w-full flex flex-col items-center pointer-events-none mb-0.5">
+          <div id="interaction-prompt" class="hidden animate-prompt hud-compact-panel px-3.5 py-1 text-base sm:text-lg text-amber-200 border-2 border-amber-400 shadow-2xl flex items-center gap-2">
+            <span class="text-amber-400 text-xs">✦</span>
             <span id="interaction-prompt-text">Master Al-Farisi</span>
           </div>
         </div>
 
         <!-- Mobile / Tablet Touch Controls -->
-        <div id="touch-controls" class="w-full flex flex-col gap-2 pointer-events-none md:hidden pb-1 px-1">
+        <div id="touch-controls" class="w-full flex flex-col gap-2 pointer-events-none md:hidden pb-1">
           <div class="w-full flex items-end justify-between">
             <!-- D-Pad -->
-            <div class="relative w-36 h-36 pointer-events-auto opacity-95">
-              <button data-dir="up" class="touch-dpad absolute top-0 left-12 w-12 h-12 rpg-btn flex items-center justify-center text-xl">▲</button>
-              <button data-dir="left" class="touch-dpad absolute top-12 left-0 w-12 h-12 rpg-btn flex items-center justify-center text-xl">◀</button>
-              <button data-dir="right" class="touch-dpad absolute top-12 right-0 w-12 h-12 rpg-btn flex items-center justify-center text-xl">▶</button>
-              <button data-dir="down" class="touch-dpad absolute bottom-0 left-12 w-12 h-12 rpg-btn flex items-center justify-center text-xl">▼</button>
+            <div class="relative w-28 h-28 pointer-events-auto opacity-90">
+              <button data-dir="up" class="touch-dpad absolute top-0 left-9 w-9 h-9 rpg-btn flex items-center justify-center text-base">▲</button>
+              <button data-dir="left" class="touch-dpad absolute top-9 left-0 w-9 h-9 rpg-btn flex items-center justify-center text-base">◀</button>
+              <button data-dir="right" class="touch-dpad absolute top-9 right-0 w-9 h-9 rpg-btn flex items-center justify-center text-base">▶</button>
+              <button data-dir="down" class="touch-dpad absolute bottom-0 left-9 w-9 h-9 rpg-btn flex items-center justify-center text-base">▼</button>
             </div>
 
             <!-- Mobile Action Button -->
-            <div class="flex flex-col items-end gap-2 pointer-events-auto opacity-95 pr-14">
-              <div class="flex items-center gap-3 pb-1">
-                <button id="touch-btn-journal" class="w-12 h-12 rounded-full rpg-btn flex flex-col items-center justify-center text-xs">
-                  <span class="text-base">📓</span>
+            <div class="flex flex-col items-end gap-2 pointer-events-auto opacity-90 pr-2">
+              <div class="flex items-center gap-2.5 pb-1">
+                <button id="touch-btn-journal" class="w-10 h-10 rounded-full rpg-btn flex flex-col items-center justify-center text-[10px]">
+                  <span class="text-sm">📓</span>
                   <span id="ui-touch-quest">QUEST</span>
                 </button>
-                <button id="touch-btn-interact" class="w-16 h-16 rounded-full rpg-btn rpg-btn-gold flex flex-col items-center justify-center font-pixel-title text-xs">
-                  <span class="text-lg">✦</span>
-                  <span id="ui-touch-act" class="text-[9px]">ACT</span>
+                <button id="touch-btn-interact" class="w-13 h-13 rounded-full rpg-btn rpg-btn-gold flex flex-col items-center justify-center font-pixel-title text-[10px] p-2.5">
+                  <span class="text-base">✦</span>
+                  <span id="ui-touch-act" class="text-[8px]">ACT</span>
                 </button>
               </div>
             </div>
@@ -636,195 +676,204 @@
     </div>
 
     <!-- ================================================================= -->
-    <!-- DIALOGUE WINDOW OVERLAY (Spacious, Balanced Bottom Framing)       -->
+    <!-- DIALOGUE WINDOW OVERLAY (Cleared from Left HUD & Toolbar)         -->
     <!-- ================================================================= -->
-    <div id="dialogue-overlay" class="absolute inset-x-0 bottom-2 sm:bottom-5 z-30 px-3 sm:px-8 hidden justify-center pointer-events-auto">
-      <div class="rpg-window w-full max-w-4xl p-4 sm:p-6 flex flex-col gap-3.5 shadow-2xl border-3 border-amber-400">
-        <div class="flex items-start gap-4 sm:gap-5">
-          <!-- NPC Portrait with Generous Frame -->
-          <div class="w-16 h-16 sm:w-22 sm:h-22 rpg-subpanel border-2 border-amber-400 shrink-0 flex items-center justify-center overflow-hidden p-0.5 shadow-inner" style="width: 76px; height: 76px;">
+    <div id="dialogue-overlay" class="absolute bottom-2.5 sm:bottom-4 left-14 right-3 sm:left-16 sm:right-6 z-30 hidden justify-center pointer-events-auto">
+      <div class="rpg-window w-full max-w-3xl p-3.5 sm:p-5 flex flex-col gap-3 shadow-2xl border-2 border-amber-400">
+        <div class="flex items-start gap-3.5 sm:gap-4">
+          <!-- NPC Portrait -->
+          <div class="rpg-subpanel border-2 border-amber-400 shrink-0 flex items-center justify-center overflow-hidden p-0.5 shadow-inner" style="width: 60px; height: 60px;">
             <canvas id="dialogue-portrait-canvas" width="32" height="32" class="w-full h-full"></canvas>
           </div>
 
           <!-- Speaker Header & Readable Dialogue Body -->
           <div class="flex-1 min-w-0">
-            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-700/90 pb-2 mb-2.5">
-              <div class="flex flex-wrap items-center gap-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-700/90 pb-1.5 mb-2">
+              <div class="flex flex-wrap items-center gap-2">
                 <span id="dialogue-speaker-name" class="font-pixel-title text-xs sm:text-sm text-amber-300 tracking-wide">Master Al-Farisi</span>
-                <span id="dialogue-speaker-role" class="text-xs sm:text-sm px-2.5 py-0.5 rounded bg-slate-800/90 text-cyan-300 border border-cyan-500/40">
+                <span id="dialogue-speaker-role" class="text-xs px-2 py-0.5 rounded bg-slate-800/90 text-cyan-300 border border-cyan-500/40">
                   Chief Astronomer
                 </span>
               </div>
-              <span id="ui-dialogue-continue" class="text-xs sm:text-sm px-2.5 py-0.5 rounded bg-amber-500/15 text-amber-200 border border-amber-400/40 animate-pulse">▼</span>
+              <span id="ui-dialogue-continue" class="text-xs px-2 py-0.5 rounded bg-amber-500/15 text-amber-200 border border-amber-400/40 animate-pulse">▼</span>
             </div>
 
-            <div id="dialogue-text" class="text-xl sm:text-2xl text-slate-100 leading-relaxed min-h-[4rem] sm:min-h-[4.6rem] break-words pr-1">
+            <div id="dialogue-text" class="text-lg sm:text-xl text-slate-100 leading-snug min-h-[3.4rem] sm:min-h-[3.8rem] break-words pr-1">
               Welcome, young traveler...
             </div>
           </div>
         </div>
 
         <!-- Dialogue Choices Container with Comfortable Button Spacing -->
-        <div id="dialogue-choices" class="flex flex-col gap-2.5 pt-3 border-t border-slate-700/80 hidden">
+        <div id="dialogue-choices" class="flex flex-col gap-2 pt-2.5 border-t border-slate-700/80 hidden">
           <!-- Populated dynamically -->
         </div>
       </div>
     </div>
 
     <!-- ================================================================= -->
-    <!-- UNIFIED MODAL MENU OVERLAY (Spacious Large-Viewport Layout)       -->
+    <!-- TOAST NOTIFICATION BANNER (Compact Non-Blocking Bottom-Right Zone)-->
     <!-- ================================================================= -->
-    <div id="menu-modal-overlay" class="absolute inset-0 z-30 bg-black/75 backdrop-blur-[2px] p-3 sm:p-7 hidden items-center justify-center">
-      <div class="rpg-window w-full max-w-5xl h-[88%] max-h-[760px] flex flex-col overflow-hidden shadow-2xl">
-        
-        <!-- Modal Header Tabs -->
-        <div class="bg-[#121622] border-b-2 border-amber-500/60 p-3 sm:p-4 flex flex-wrap items-center justify-between gap-2.5">
+    <div id="toast-container" class="absolute bottom-3.5 right-3.5 z-30 flex flex-col items-end gap-1 pointer-events-none w-full max-w-[310px] px-2"></div>
+
+    <!-- ================================================================= -->
+    <!-- UNIFIED RPG MODAL OVERLAY (Inventory, Journal, Codex, Map, etc.)  -->
+    <!-- ================================================================= -->
+    <div id="menu-modal-overlay" class="absolute inset-0 z-30 bg-black/80 backdrop-blur-[2px] hidden items-center justify-center p-3 sm:p-6 pointer-events-auto">
+      <div class="rpg-window w-full max-w-4xl h-full max-h-[86vh] flex flex-col overflow-hidden">
+        <!-- Top Modal Navigation Bar -->
+        <div class="bg-[#0e1320] border-b-2 border-[#e5b95c] p-2.5 sm:p-3.5 flex flex-wrap items-center justify-between gap-2">
           <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
-            <button data-tab="inventory" class="modal-tab-btn rpg-btn px-3 sm:px-3.5 py-1.5 text-base sm:text-lg flex items-center gap-1.5">
+            <button data-tab="inventory" class="modal-tab-btn rpg-btn px-2.5 sm:px-3.5 py-1.5 text-sm sm:text-base flex items-center gap-1.5">
               <span>🎒</span> <span id="ui-tab-inventory">Inventory</span>
             </button>
-            <button data-tab="journal" class="modal-tab-btn rpg-btn px-3 sm:px-3.5 py-1.5 text-base sm:text-lg flex items-center gap-1.5">
+            <button data-tab="journal" class="modal-tab-btn rpg-btn px-2.5 sm:px-3.5 py-1.5 text-sm sm:text-base flex items-center gap-1.5">
               <span>📓</span> <span id="ui-tab-journal">Journal</span>
             </button>
-            <button data-tab="codex" class="modal-tab-btn rpg-btn px-3 sm:px-3.5 py-1.5 text-base sm:text-lg flex items-center gap-1.5">
-              <span>📖</span> <span id="ui-tab-codex">Book of Wisdom</span>
+            <button data-tab="codex" class="modal-tab-btn rpg-btn px-2.5 sm:px-3.5 py-1.5 text-sm sm:text-base flex items-center gap-1.5">
+              <span>📘</span> <span id="ui-tab-codex">Book of Wisdom</span>
             </button>
-            <button data-tab="map" class="modal-tab-btn rpg-btn px-3 sm:px-3.5 py-1.5 text-base sm:text-lg flex items-center gap-1.5">
+            <button data-tab="map" class="modal-tab-btn rpg-btn px-2.5 sm:px-3.5 py-1.5 text-sm sm:text-base flex items-center gap-1.5">
               <span>🗺</span> <span id="ui-tab-map">World Map</span>
             </button>
-            <button data-tab="achievements" class="modal-tab-btn rpg-btn px-3 sm:px-3.5 py-1.5 text-base sm:text-lg flex items-center gap-1.5">
+            <button data-tab="achievements" class="modal-tab-btn rpg-btn px-2.5 sm:px-3.5 py-1.5 text-sm sm:text-base flex items-center gap-1.5">
               <span>🏆</span> <span id="ui-tab-achievements">Achievements</span>
             </button>
-            <button data-tab="pause" class="modal-tab-btn rpg-btn px-3 sm:px-3.5 py-1.5 text-base sm:text-lg flex items-center gap-1.5">
-              <span>⚙️</span> <span id="ui-tab-pause">Settings</span>
+            <button data-tab="pause" class="modal-tab-btn rpg-btn px-2.5 sm:px-3.5 py-1.5 text-sm sm:text-base flex items-center gap-1.5">
+              <span>⚙</span> <span id="ui-tab-pause">Settings</span>
             </button>
           </div>
-
-          <button id="btn-close-modal" class="rpg-btn px-3.5 py-1.5 text-base sm:text-lg text-amber-300 border-amber-500/60">
-            ✕ <span id="ui-btn-close-modal">Close [ESC]</span>
+          <button id="btn-close-modal" class="rpg-btn px-3 py-1 text-base text-amber-300 border-amber-400">
+            ✕ <span id="ui-btn-close-modal">Close</span>
           </button>
         </div>
 
-        <!-- Modal Dynamic Body -->
-        <div id="modal-content-area" class="flex-1 overflow-y-auto p-4 sm:p-6">
-          <!-- Rendered dynamically by UI Controller -->
+        <!-- Dynamic Tab Content Body -->
+        <div id="modal-content-area" class="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4">
+          <!-- Populated dynamically by JS -->
         </div>
       </div>
     </div>
 
     <!-- ================================================================= -->
-    <!-- CHAPTER COMPLETION / MILESTONE CELEBRATION MODAL                  -->
+    <!-- CENTRALIZED COMPACT AREA TRANSITION & NEXT AREA NOTIFICATION      -->
+    <!-- (300-356px x 75-108px, pointer-events: none, Auto-Dismissing)     -->
     <!-- ================================================================= -->
-    <div id="chapter-complete-modal" class="absolute inset-0 z-50 bg-black/85 p-4 hidden items-center justify-center">
-      <div class="rpg-window max-w-xl w-full p-6 text-center flex flex-col items-center gap-4 border-4 border-amber-400">
-        <div id="ui-chapter-complete-badge" class="px-3 py-1 rounded bg-amber-500/20 border border-amber-400 text-amber-300 text-base tracking-widest uppercase">
-          BOOK OF WISDOM RESTORED
+    <div id="chapter-complete-modal" class="area-notif-container hidden items-center justify-center">
+      <div class="area-notif-panel w-full flex items-center gap-2.5 text-left">
+        <!-- Compact 26x26 Location / Scroll Icon -->
+        <div id="area-notif-icon" class="w-7 h-7 rounded bg-amber-500/15 border border-amber-400/70 flex items-center justify-center text-sm shrink-0 text-amber-300">
+          📜
         </div>
-        <h2 id="chapter-complete-title" class="font-pixel-title text-xl sm:text-2xl text-amber-300 leading-snug">
-          CHAPTER 1 COMPLETE!
-        </h2>
-        <p id="chapter-complete-desc" class="text-lg sm:text-xl text-slate-200 leading-relaxed">
-          You have recovered the First Chapter of the Book of Wisdom and illuminated the City of Knowledge.
-        </p>
-        <div id="chapter-complete-rewards" class="rpg-subpanel w-full p-3 text-left text-base sm:text-lg text-emerald-300 space-y-1">
-          <!-- Populated dynamically -->
+        <!-- Compact Text Hierarchy -->
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center justify-between gap-1.5 leading-none mb-0.5">
+            <span id="ui-chapter-complete-badge" class="text-[10px] text-amber-300 tracking-wider uppercase font-bold truncate">
+              AREA TRANSITION
+            </span>
+            <span id="area-notif-tag" class="text-[10px] px-1.5 py-0.2 rounded bg-emerald-950/90 text-emerald-300 border border-emerald-500/40 shrink-0">
+              CH.1
+            </span>
+          </div>
+          <h2 id="chapter-complete-title" class="font-pixel-title text-[10px] sm:text-[11px] text-white leading-snug truncate">
+            CITY OF KNOWLEDGE
+          </h2>
+          <p id="chapter-complete-desc" class="text-xs sm:text-[13px] text-slate-200 leading-tight truncate mt-0.5">
+            Observatory Plaza & House of Wisdom
+          </p>
+          <div id="chapter-complete-rewards" class="text-[11px] text-emerald-300 leading-tight truncate mt-0.5"></div>
         </div>
-        <div class="flex flex-wrap items-center justify-center gap-3 w-full mt-2">
-          <button id="btn-chapter-next" class="rpg-btn rpg-btn-gold px-5 py-2.5 text-lg font-pixel-title">
-            TRAVEL TO NEXT REGION ▶
-          </button>
-          <button id="btn-chapter-stay" class="rpg-btn px-4 py-2.5 text-lg">
-            Continue Exploring Here
-          </button>
+        <!-- Hidden legacy buttons preserved for DOM reference safety -->
+        <div class="hidden">
+          <button id="btn-chapter-next" type="button"></button>
+          <button id="btn-chapter-stay" type="button"></button>
         </div>
       </div>
     </div>
 
     <!-- ================================================================= -->
-    <!-- 7-SCENE PIXEL-ART CINEMATIC ENDING OVERLAY                        -->
+    <!-- 7-SCENE PIXEL-ART ENDING CINEMATIC OVERLAY                        -->
     <!-- ================================================================= -->
-    <div id="ending-cinematic-overlay" class="absolute inset-0 z-50 bg-black hidden flex-col items-center justify-between p-4 sm:p-8">
+    <div id="ending-cinematic-overlay" class="absolute inset-0 z-50 bg-[#05070d] hidden flex-col items-center justify-between p-4 sm:p-8 pointer-events-auto">
       <div class="w-full max-w-4xl flex items-center justify-between text-amber-300/90 text-sm sm:text-base">
-        <span id="cinematic-scene-indicator" class="rpg-subpanel px-3 py-1 border border-amber-500/40 font-pixel-title text-xs">SCENE 1 / 7</span>
+        <span id="cinematic-scene-indicator" class="rpg-subpanel px-3 py-1 border border-amber-400/50 font-pixel-title text-[10px] sm:text-xs">SCENE 1 / 7</span>
         <button id="btn-skip-cinematic" class="rpg-btn px-3 py-1 text-sm sm:text-base text-amber-200 border-amber-400/60">
-          ⏭ <span id="ui-btn-skip-cinematic">Skip Cinematic</span>
+          <span id="ui-btn-skip-cinematic">Skip Cinematic</span> ▶▶
         </button>
       </div>
 
-      <!-- Pixel-Art Cinematic Viewport Canvas (Strict 16:9) -->
-      <div class="relative w-full max-w-3xl aspect-video rpg-window overflow-hidden border-4 border-amber-400 shadow-2xl my-auto flex items-center justify-center bg-[#070a14]">
+      <!-- Pixel-Art Animated Scene Viewport -->
+      <div class="relative w-full max-w-3xl aspect-video rpg-window overflow-hidden flex items-center justify-center my-auto border-4 border-amber-400 shadow-2xl">
         <canvas id="ending-cinematic-canvas" width="320" height="180" class="w-full h-full block"></canvas>
       </div>
 
-      <!-- Cinematic Narration Caption Box -->
-      <div class="rpg-window w-full max-w-3xl p-4 sm:p-5 text-center border-2 border-amber-400/90">
-        <div id="cinematic-caption-title" class="font-pixel-title text-xs sm:text-sm text-amber-300 tracking-wider uppercase mb-1.5">
+      <!-- Cinematic Story Caption Box -->
+      <div class="w-full max-w-3xl rpg-window p-4 sm:p-5 text-center border-2 border-amber-400/90">
+        <div id="cinematic-caption-title" class="font-pixel-title text-xs sm:text-sm text-amber-300 tracking-wider mb-1.5">
           THE BOOK OF WISDOM
         </div>
-        <p id="cinematic-caption-text" class="text-lg sm:text-2xl text-slate-100 leading-snug min-h-[3.2rem]">
+        <p id="cinematic-caption-text" class="text-lg sm:text-2xl text-slate-100 leading-snug min-h-[2.8rem]">
           The Book of Wisdom glows with golden light and slowly closes...
         </p>
       </div>
     </div>
 
     <!-- ================================================================= -->
-    <!-- ENDING SCREEN — JOURNEY COMPLETED & REAL PLAYER STATISTICS        -->
+    <!-- JOURNEY COMPLETED — FINAL ENDING STATISTICS SCREEN                -->
     <!-- ================================================================= -->
-    <div id="ending-screen-modal" class="absolute inset-0 z-50 bg-black/90 p-3 sm:p-6 hidden items-center justify-center overflow-y-auto">
-      <div class="rpg-window max-w-2xl w-full p-5 sm:p-7 text-center flex flex-col items-center gap-4 border-4 border-amber-400 my-auto">
-        <div id="ui-ending-badge" class="px-4 py-1 rounded-full bg-emerald-500/20 border border-emerald-400 text-emerald-300 text-sm sm:text-base tracking-widest uppercase">
+    <div id="ending-screen-modal" class="absolute inset-0 z-50 bg-black/90 backdrop-blur-sm hidden items-center justify-center p-4 pointer-events-auto overflow-y-auto">
+      <div class="rpg-window max-w-2xl w-full p-5 sm:p-7 text-center flex flex-col items-center gap-4 border-4 border-amber-400 shadow-2xl my-auto">
+        <div id="ui-ending-badge" class="px-4 py-1 rounded-full bg-amber-500/20 border border-amber-400 text-amber-200 text-sm sm:text-base tracking-widest uppercase">
           CHRONICLES OF ARDHANA • EPILOGUE UNLOCKED
         </div>
-
-        <h2 class="font-pixel-title text-xl sm:text-3xl text-amber-400 tracking-wider drop-shadow-[0_3px_0_#3b2304]">
+        <h2 class="font-pixel-title text-xl sm:text-3xl text-amber-400 tracking-wide leading-snug drop-shadow">
           THE PATH OF FAITH
         </h2>
-        <div id="ui-ending-subtitle" class="font-pixel-title text-sm sm:text-base text-emerald-300 tracking-widest">
+        <div id="ui-ending-subtitle" class="font-pixel-title text-xs sm:text-sm text-emerald-300 tracking-widest">
           JOURNEY COMPLETED
         </div>
-
-        <p id="ui-ending-epilogue-quote" class="text-base sm:text-xl text-slate-200 max-w-xl leading-snug italic bg-slate-950/70 px-4 py-2.5 rounded border border-amber-500/30">
-          "The journey ends, yet the lessons remain alive in every kind word, honest promise, thoughtful inquiry, and righteous deed."
+        <p id="ui-ending-epilogue-quote" class="text-base sm:text-lg text-slate-200 max-w-xl leading-snug italic">
+          "The journey ends, yet the lessons remain alive in every act of knowledge, kindness, and integrity."
         </p>
 
-        <!-- Real Player Statistics Grid -->
-        <div class="rpg-subpanel w-full p-4 grid grid-cols-2 sm:grid-cols-3 gap-3 text-left border border-amber-500/40">
-          <div class="bg-slate-950/80 p-2.5 rounded border border-slate-800">
+        <!-- Real Player Progression Statistics Grid -->
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 w-full text-left">
+          <div class="rpg-subpanel p-3 border border-amber-500/40">
             <div id="ui-stat-playtime-label" class="text-xs text-slate-400 uppercase">Total Playtime</div>
-            <div id="stat-playtime-val" class="text-lg sm:text-xl font-bold text-amber-300 mt-0.5">00m 00s</div>
+            <div id="stat-playtime-val" class="text-xl sm:text-2xl font-bold text-amber-300 mt-0.5">00:00</div>
           </div>
-          <div class="bg-slate-950/80 p-2.5 rounded border border-slate-800">
+          <div class="rpg-subpanel p-3 border border-emerald-500/40">
             <div id="ui-stat-chapters-label" class="text-xs text-slate-400 uppercase">Chapters Completed</div>
-            <div id="stat-chapters-val" class="text-lg sm:text-xl font-bold text-emerald-300 mt-0.5">5 / 5</div>
+            <div id="stat-chapters-val" class="text-xl sm:text-2xl font-bold text-emerald-300 mt-0.5">5 / 5</div>
           </div>
-          <div class="bg-slate-950/80 p-2.5 rounded border border-slate-800">
+          <div class="rpg-subpanel p-3 border border-cyan-500/40">
             <div id="ui-stat-mainq-label" class="text-xs text-slate-400 uppercase">Main Quests</div>
-            <div id="stat-mainq-val" class="text-lg sm:text-xl font-bold text-cyan-300 mt-0.5">6 / 6</div>
+            <div id="stat-mainq-val" class="text-xl sm:text-2xl font-bold text-cyan-300 mt-0.5">6 / 6</div>
           </div>
-          <div class="bg-slate-950/80 p-2.5 rounded border border-slate-800">
+          <div class="rpg-subpanel p-3 border border-purple-500/40">
             <div id="ui-stat-sideq-label" class="text-xs text-slate-400 uppercase">Side Quests</div>
-            <div id="stat-sideq-val" class="text-lg sm:text-xl font-bold text-amber-200 mt-0.5">1 / 1</div>
+            <div id="stat-sideq-val" class="text-xl sm:text-2xl font-bold text-purple-300 mt-0.5">1 / 1</div>
           </div>
-          <div class="bg-slate-950/80 p-2.5 rounded border border-slate-800">
+          <div class="rpg-subpanel p-3 border border-amber-500/40">
             <div id="ui-stat-ach-label" class="text-xs text-slate-400 uppercase">Achievements</div>
-            <div id="stat-ach-val" class="text-lg sm:text-xl font-bold text-purple-300 mt-0.5">9 / 9</div>
+            <div id="stat-ach-val" class="text-xl sm:text-2xl font-bold text-amber-300 mt-0.5">9 / 9</div>
           </div>
-          <div class="bg-slate-950/80 p-2.5 rounded border border-slate-800">
+          <div class="rpg-subpanel p-3 border border-emerald-500/40">
             <div id="ui-stat-items-label" class="text-xs text-slate-400 uppercase">Items Discovered</div>
-            <div id="stat-items-val" class="text-lg sm:text-xl font-bold text-emerald-200 mt-0.5">10 / 10</div>
+            <div id="stat-items-val" class="text-xl sm:text-2xl font-bold text-emerald-300 mt-0.5">10 / 10</div>
           </div>
         </div>
 
-        <!-- 3 Functional Post-Game Action Buttons -->
-        <div class="flex flex-col sm:flex-row items-center justify-center gap-3 w-full mt-1">
-          <button id="btn-ending-continue" class="rpg-btn rpg-btn-emerald w-full sm:w-auto px-5 py-2.5 text-base sm:text-lg font-pixel-title">
-            ▶ <span id="ui-btn-ending-continue">CONTINUE EXPLORING</span>
+        <!-- 3 Functional Post-Game Buttons -->
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-3 w-full mt-2">
+          <button id="btn-ending-continue" class="rpg-btn rpg-btn-emerald py-2.5 px-4 w-full sm:w-auto font-pixel-title text-xs flex items-center justify-center gap-2">
+            <span>▶</span> <span id="ui-btn-ending-continue">CONTINUE EXPLORING</span>
           </button>
-          <button id="btn-ending-credits" class="rpg-btn rpg-btn-gold w-full sm:w-auto px-5 py-2.5 text-base sm:text-lg font-pixel-title">
-            ★ <span id="ui-btn-ending-credits">VIEW CREDITS</span>
+          <button id="btn-ending-credits" class="rpg-btn rpg-btn-gold py-2.5 px-4 w-full sm:w-auto font-pixel-title text-xs flex items-center justify-center gap-2">
+            <span>★</span> <span id="ui-btn-ending-credits">VIEW CREDITS</span>
           </button>
-          <button id="btn-ending-mainmenu" class="rpg-btn w-full sm:w-auto px-4 py-2.5 text-base sm:text-lg">
-            🏠 <span id="ui-btn-ending-mainmenu">MAIN MENU</span>
+          <button id="btn-ending-mainmenu" class="rpg-btn py-2.5 px-4 w-full sm:w-auto font-pixel-title text-xs flex items-center justify-center gap-2">
+            <span>🏠</span> <span id="ui-btn-ending-mainmenu">MAIN MENU</span>
           </button>
         </div>
       </div>
@@ -833,25 +882,20 @@
     <!-- ================================================================= -->
     <!-- SCROLLING PIXEL-ART CREDITS SEQUENCE OVERLAY                      -->
     <!-- ================================================================= -->
-    <div id="credits-overlay" class="absolute inset-0 z-50 bg-[#070a12]/95 hidden flex-col items-center justify-between p-4 sm:p-8 overflow-hidden">
+    <div id="credits-overlay" class="absolute inset-0 z-50 bg-[#05070e]/95 hidden flex-col items-center justify-between p-4 sm:p-8 pointer-events-auto overflow-hidden">
       <div class="w-full max-w-3xl flex items-center justify-between z-10">
-        <span class="font-pixel-title text-xs sm:text-sm text-amber-300">THE PATH OF FAITH • CREDITS</span>
+        <span class="font-pixel-title text-xs text-amber-300">THE PATH OF FAITH • CREDITS</span>
         <button id="btn-skip-credits" class="rpg-btn px-3.5 py-1 text-base text-amber-200 border-amber-400">
-          ✕ <span id="ui-btn-skip-credits">Skip Credits [ESC]</span>
+          ✕ <span id="ui-btn-skip-credits">Close Credits [ESC]</span>
         </button>
       </div>
 
-      <div id="credits-scroll-viewport" class="relative w-full max-w-2xl flex-1 overflow-hidden my-3 rpg-subpanel border-2 border-amber-500/50 p-4">
-        <div id="credits-scroll-content" class="w-full text-center space-y-6 py-8">
-          <!-- Populated dynamically with localized credits -->
+      <div id="credits-viewport" class="relative flex-1 w-full max-w-2xl overflow-hidden my-3 flex justify-center">
+        <div id="credits-scroll-content" class="w-full text-center space-y-8 py-8">
+          <!-- Populated dynamically in current language -->
         </div>
       </div>
     </div>
-
-    <!-- ================================================================= -->
-    <!-- TOAST NOTIFICATION BANNER                                         -->
-    <!-- ================================================================= -->
-    <div id="toast-container" class="absolute top-24 left-1/2 -translate-x-1/2 z-50 flex flex-col items-center gap-2 pointer-events-none w-full max-w-lg px-4"></div>
 
   </div>
 
@@ -4811,16 +4855,88 @@
     function showToast(message, style = "gold") {
       const container = document.getElementById("toast-container");
       if (!container) return;
+      // Keep at most 2 compact notifications so toasts never stack up and obstruct the screen
+      while (container.children.length >= 2) {
+        container.removeChild(container.firstElementChild);
+      }
       const el = document.createElement("div");
-      const borderCol = style === "emerald" ? "border-emerald-400 text-emerald-200" : "border-amber-400 text-amber-200";
-      el.className = `rpg-window px-4 py-2 text-base sm:text-lg border-2 ${borderCol} shadow-xl transition-all duration-300`;
+      const borderCol = style === "emerald" ? "border-emerald-400/90 text-emerald-200" : "border-amber-400/90 text-amber-200";
+      el.className = `hud-compact-panel px-3 py-1.5 text-sm sm:text-base border ${borderCol} shadow-lg transition-all duration-200 max-w-[300px] truncate`;
       el.textContent = message;
       container.appendChild(el);
       setTimeout(() => {
         el.style.opacity = "0";
-        el.style.transform = "translateY(-8px)";
-        setTimeout(() => el.remove(), 300);
-      }, 2800);
+        el.style.transform = "translateY(4px)";
+        setTimeout(() => el.remove(), 220);
+      }, 2200);
+    }
+
+    // Centralized Reusable Compact Area Transition & Next Area Unlocked Notification
+    let areaNotifTimer = null;
+    let areaNotifHideTimer = null;
+    let lastNotifiedAreaKey = "";
+
+    function showAreaTransitionNotification({
+      areaKey,
+      icon = "🗺",
+      badge = "",
+      tag = "",
+      title = "",
+      subtitle = "",
+      extraLine = "",
+      duration = 2600,
+      force = false
+    }) {
+      if (!force && areaKey && areaKey === lastNotifiedAreaKey) {
+        return;
+      }
+      if (areaKey) {
+        lastNotifiedAreaKey = areaKey;
+      }
+
+      const modal = document.getElementById("chapter-complete-modal");
+      const iconEl = document.getElementById("area-notif-icon");
+      const badgeEl = document.getElementById("ui-chapter-complete-badge");
+      const tagEl = document.getElementById("area-notif-tag");
+      const titleEl = document.getElementById("chapter-complete-title");
+      const descEl = document.getElementById("chapter-complete-desc");
+      const rewardsEl = document.getElementById("chapter-complete-rewards");
+
+      if (!modal) return;
+
+      if (iconEl) iconEl.textContent = icon;
+      if (badgeEl) badgeEl.textContent = badge;
+      if (tagEl) {
+        tagEl.textContent = tag;
+        tagEl.classList.toggle("hidden", !tag);
+      }
+      if (titleEl) titleEl.textContent = title;
+      if (descEl) {
+        descEl.textContent = subtitle;
+        descEl.classList.toggle("hidden", !subtitle);
+      }
+      if (rewardsEl) {
+        rewardsEl.innerHTML = extraLine;
+        rewardsEl.classList.toggle("hidden", !extraLine);
+      }
+
+      if (areaNotifTimer) clearTimeout(areaNotifTimer);
+      if (areaNotifHideTimer) clearTimeout(areaNotifHideTimer);
+
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      // Trigger smooth fade-in & small slide-in on next frame
+      requestAnimationFrame(() => {
+        modal.classList.add("area-notif-visible");
+      });
+
+      areaNotifTimer = setTimeout(() => {
+        modal.classList.remove("area-notif-visible");
+        areaNotifHideTimer = setTimeout(() => {
+          modal.classList.add("hidden");
+          modal.classList.remove("flex");
+        }, 250);
+      }, duration);
     }
 
     function gainExp(amount) {
@@ -4892,7 +5008,7 @@
       }
       unlockAchievement(`ach_ch${chapterNum}`);
 
-      // Check if all 5 chapters and all 5 scrolls are now complete to unlock The Hall of Wisdom
+      // Automatically advance tracked quest to the newly unlocked chapter or final quest
       validateAndSyncQuests();
       const hallReady = areAllFiveChaptersCompleted();
       if (hallReady) {
@@ -4900,7 +5016,11 @@
           state.unlockedRegions.push(6);
         }
         state.activeQuestId = "q_final_ending";
-        showToast(t("toastHallUnlocked"), "gold");
+      } else if (nextRegionNum) {
+        const nextMainQ = QUESTS_CATALOG.find(q => q.chapter === nextRegionNum && q.type === "MAIN QUEST");
+        if (nextMainQ && !state.quests[nextMainQ.id]?.completed) {
+          state.activeQuestId = nextMainQ.id;
+        }
       }
 
       sound.playQuestComplete();
@@ -4908,60 +5028,32 @@
       updateHUD();
       saveGame(true);
 
-      // Show Chapter Completion Celebration Modal
-      const modal = document.getElementById("chapter-complete-modal");
-      const badgeEl = document.getElementById("ui-chapter-complete-badge");
-      const titleEl = document.getElementById("chapter-complete-title");
-      const descEl = document.getElementById("chapter-complete-desc");
-      const rewardsEl = document.getElementById("chapter-complete-rewards");
-      const nextBtn = document.getElementById("btn-chapter-next");
-      const stayBtn = document.getElementById("btn-chapter-stay");
-
       const reg = REGIONS[chapterNum];
-      badgeEl.textContent = t("chCompleteBadge");
-      titleEl.textContent = t("chCompleteTitle", { num: chapterNum });
-      descEl.textContent = t("chCompleteDesc", { region: loc(reg.name), subtitle: loc(reg.subtitle) });
+      const nextReg = nextRegionNum ? REGIONS[nextRegionNum] : (hallReady ? REGIONS[6] : null);
 
-      const nextReg = REGIONS[nextRegionNum];
-      rewardsEl.innerHTML = `
-        <div>${t("chCompleteProgress", { count: state.restoredChapters.length })}</div>
-        <div>${t("chCompleteCodex")}</div>
-        ${nextReg
-          ? `<div>${t("chCompleteNext", { nextNum: nextRegionNum, nextName: loc(nextReg.name) })}</div>`
-          : `<div>${t("chCompleteFinale")}</div>`
-        }
-        ${hallReady ? `<div class="text-amber-300 pt-1">${t("chCompleteHallUnlock")}</div>` : ""}
-      `;
+      const nextAreaText = hallReady
+        ? (currentLang === "id"
+            ? "Area Berikutnya: Aula Kebijaksanaan [Peta Dunia M]"
+            : "Next Area: The Hall of Wisdom [World Map M]")
+        : (nextReg
+            ? (currentLang === "id"
+                ? `Area Berikutnya: Bab ${nextRegionNum} — ${loc(nextReg.name)} [M]`
+                : `Next Area: Ch.${nextRegionNum} — ${loc(nextReg.name)} [M]`)
+            : loc(reg.subtitle));
 
-      stayBtn.textContent = t("chCompleteStayBtn");
-
-      if (hallReady && !nextReg) {
-        nextBtn.textContent = t("chCompleteHallBtn");
-        nextBtn.classList.remove("hidden");
-        nextBtn.onclick = () => {
-          modal.classList.add("hidden");
-          modal.classList.remove("flex");
-          travelToRegion(6);
-        };
-      } else if (nextReg) {
-        nextBtn.textContent = t("chCompleteNextBtn");
-        nextBtn.classList.remove("hidden");
-        nextBtn.onclick = () => {
-          modal.classList.add("hidden");
-          modal.classList.remove("flex");
-          travelToRegion(nextRegionNum);
-        };
-      } else {
-        nextBtn.classList.add("hidden");
-      }
-
-      stayBtn.onclick = () => {
-        modal.classList.add("hidden");
-        modal.classList.remove("flex");
-      };
-
-      modal.classList.remove("hidden");
-      modal.classList.add("flex");
+      showAreaTransitionNotification({
+        areaKey: `unlock_ch_${chapterNum}`,
+        icon: "📜",
+        badge: t("chCompleteBadge"),
+        tag: `${state.restoredChapters.length}/5`,
+        title: t("chCompleteTitle", { num: chapterNum }) + ` • ${loc(reg.name)}`,
+        subtitle: nextAreaText,
+        extraLine: currentLang === "id"
+          ? "✦ Buka Peta Dunia [M] untuk menuju wilayah berikutnya"
+          : "✦ Open World Map [M] to travel to the next area",
+        duration: 2800,
+        force: true
+      });
     }
 
     /*************************************************************************
@@ -5607,7 +5699,17 @@
             text: {
               id: `Semoga hikmah senantiasa membimbing langkahmu, ${state.playerName}. Setelah Bab 1 dipulihkan, kamu dapat berangkat menuju Desa Kebajikan kapan saja melalui Peta Dunia [M].`,
               en: `May wisdom guide your steps, ${state.playerName}. With Chapter 1 restored, you may travel to the Village of Virtue whenever you are ready via the World Map [M].`
-            }
+            },
+            choices: [
+              {
+                label: { id: "🗺 Berangkat ke Bab 2: Desa Kebajikan", en: "🗺 Travel to Chapter 2: Village of Virtue" },
+                onSelect: () => { closeDialogue(); travelToRegion(2); }
+              },
+              {
+                label: { id: "Tetap Menjelajah di Sini", en: "Continue Exploring Here" },
+                onSelect: () => closeDialogue()
+              }
+            ]
           }
         ]);
         return;
@@ -5900,7 +6002,17 @@
             text: {
               id: "Semoga keselamatan dan berkah menyertaimu. Melalui menepati janji, bersyukur, menjaga lisan, dan menutupi aib sesama, desa kami hidup rukun dan damai.",
               en: "Peace and blessings upon you. Through fulfilling promises, gratitude, gentle speech, and protecting privacy, our village flourishes."
-            }
+            },
+            choices: [
+              {
+                label: { id: "🗺 Berangkat ke Bab 3: Distrik yang Retak", en: "🗺 Travel to Chapter 3: The Broken District" },
+                onSelect: () => { closeDialogue(); travelToRegion(3); }
+              },
+              {
+                label: { id: "Tetap Menjelajah di Sini", en: "Continue Exploring Here" },
+                onSelect: () => closeDialogue()
+              }
+            ]
           }
         ]);
         return;
@@ -6022,7 +6134,17 @@
             text: {
               id: "Para pemuda di distrik ini kini bersatu dalam belajar dan saling menghormati. Kedamaian dan akal yang jernih adalah karunia yang tak ternilai.",
               en: "The youth of the district are now united in study and mutual respect. Peace and a clear intellect are priceless gifts."
-            }
+            },
+            choices: [
+              {
+                label: { id: "🗺 Berangkat ke Bab 4: Kota Harmoni", en: "🗺 Travel to Chapter 4: City of Harmony" },
+                onSelect: () => { closeDialogue(); travelToRegion(4); }
+              },
+              {
+                label: { id: "Tetap Menjelajah di Sini", en: "Continue Exploring Here" },
+                onSelect: () => closeDialogue()
+              }
+            ]
           }
         ]);
         return;
@@ -6161,7 +6283,17 @@
             text: {
               id: "Ketika hikmah dan kasih sayang membimbing ucapan serta perbuatan kita, hati manusia akan bersatu dalam kedamaian.",
               en: "When wisdom (hikmah) and compassion guide our words and deeds, hearts come together in peace."
-            }
+            },
+            choices: [
+              {
+                label: { id: "🗺 Berangkat ke Bab 5: Warisan Para Ulama", en: "🗺 Travel to Chapter 5: Legacy of Scholars" },
+                onSelect: () => { closeDialogue(); travelToRegion(5); }
+              },
+              {
+                label: { id: "Tetap Menjelajah di Sini", en: "Continue Exploring Here" },
+                onSelect: () => closeDialogue()
+              }
+            ]
           }
         ]);
         return;
@@ -6253,138 +6385,186 @@
 
     // --- CHAPTER 5 NPC SCRIPTS ---
     function interactNabila() {
+      validateAndSyncQuests();
       const q = state.quests.q_main_ch5;
       const speaker = { id: "Arsiparis Nabila", en: "Archivist Nabila" };
       const role = { id: "Penjaga Kronik Nusantara", en: "Keeper of Chronicles" };
 
       if (q.completed) {
-        const hallHint = areAllFiveChaptersCompleted() && !state.endingCompleted
+        const canEnterHall = areAllFiveChaptersCompleted() && !state.endingCompleted;
+        const hallHint = canEnterHall
           ? {
-              id: `Selamat, ${state.playerName}! Kelima gulungan bab Kitab Kebijaksanaan telah terkumpul. Bukalah Peta Dunia [M] dan masukilah AULA KEBIJAKSANAAN untuk menyelesaikan Misi Akhir: Halaman Terakhir!`,
-              en: `Congratulations, ${state.playerName}! All five chapter scrolls of The Book of Wisdom are gathered. Open the World Map [M] and enter THE HALL OF WISDOM to complete the Final Quest: The Last Page!`
+              id: `Selamat, ${state.playerName}! Kelima gulungan bab Kitab Kebijaksanaan telah terkumpul. Masukilah AULA KEBIJAKSANAAN untuk menyelesaikan Misi Akhir: Halaman Terakhir!`,
+              en: `Congratulations, ${state.playerName}! All five chapter scrolls of The Book of Wisdom are gathered. Enter THE HALL OF WISDOM to complete the Final Quest: The Last Page!`
             }
           : {
               id: `Selamat, Penjelajah Utama ${state.playerName}! Kelima bab Kitab Kebijaksanaan kini kembali bersinar utuh. Warisan keilmuan Ulama Nusantara terus hidup melalui kecintaanmu pada ilmu.`,
               en: `Congratulations, Master Seeker ${state.playerName}! All five chapters of the Book of Wisdom shine once more. The legacy of the Ulama Nusantara lives on through your love of knowledge.`
             };
-        startDialogue(speaker, role, "amber", [{ text: hallHint }]);
+        startDialogue(speaker, role, "npc_nabila", [
+          {
+            text: hallHint,
+            choices: canEnterHall
+              ? [
+                  {
+                    label: { id: "✨ Masuki Aula Kebijaksanaan (Misi Akhir)", en: "✨ Enter The Hall of Wisdom (Final Quest)" },
+                    onSelect: () => { closeDialogue(); travelToRegion(6); }
+                  },
+                  {
+                    label: { id: "Tetap Menjelajah di Sini", en: "Continue Exploring Here" },
+                    onSelect: () => closeDialogue()
+                  }
+                ]
+              : undefined
+          }
+        ]);
         return;
       }
 
       if (q.step === 0) {
-        q.step = 1;
+        q.step = state.flags.ch5_monument_read ? 2 : 1;
+        q.stateId = state.flags.ch5_monument_read ? "MONUMENT_STUDIED" : "STUDY_MONUMENT";
         state.activeQuestId = "q_main_ch5";
-        startDialogue(speaker, role, "amber", [
-          {
-            text: {
-              id: `Selamat datang di Suaka Para Ulama, ${state.playerName}. Di sinilah tersimpan bab terakhir Kitab Kebijaksanaan, yang menghormati para ulama Indonesia (Ulama Nusantara) yang karyanya menjangkau berbagai benua.`,
-              en: `Welcome to the Sanctuary of Scholars, ${state.playerName}. Here rests the final chapter of the Book of Wisdom, honoring the Indonesian Islamic scholars (Ulama Nusantara) whose works reached across continents.`
-            }
-          },
-          {
-            text: {
-              id: "Silakan pelajari Monumen Ulama Nusantara tepat di sebelah utara alun-alun ini, lalu kembalilah untuk membagikan apa yang telah kamu pelajari.",
-              en: "Please study the Monument of Ulama Nusantara just north of the plaza, then return to share what you have learned."
-            }
-          }
-        ]);
-      } else if (q.step === 1) {
-        startDialogue(speaker, role, "amber", [
-          {
-            text: {
-              id: "Periksalah Monumen Ulama Nusantara tepat di depan gedung Suaka Arsip Utara.",
-              en: "Examine the Monument of Ulama Nusantara right in front of the Northern Archive Sanctuary."
-            }
-          }
-        ]);
-      } else if (q.step === 2) {
-        startDialogue(speaker, role, "amber", [
-          {
-            text: {
-              id: "Kamu telah mempelajari kronik sejarahnya! Manakah di antara pernyataan berikut yang secara akurat memasangkan ulama Nusantara dengan karya bersejarahnya?",
-              en: "You have studied the chronicles! Which of these historical pairings accurately matches an Indonesian scholar with their renowned contribution?"
-            }
-          },
-          {
-            text: {
-              id: "Pilih warisan sejarah yang terverifikasi:",
-              en: "Choose the verified historical legacy:"
-            },
-            choices: [
-              {
-                label: {
-                  id: "Syekh Nawawi al-Bantani menulis Tafsir Marah Labid di Makkah; Kyai Sholeh Darat menulis Tafsir Faidhur Rahman beraksara Pegon.",
-                  en: "Syekh Nawawi al-Bantani authored Tafsir Marah Labid in Mecca; Kyai Sholeh Darat wrote Tafsir Faidhur Rahman in Pegon script."
-                },
-                onSelect: () => {
-                  q.completed = true;
-                  giveItem("chapter_5_scroll");
-                  unlockCodex("codex_ch5_ulama");
-                  gainExp(180);
-                  gainFaithScore(40);
-                  startDialogue(speaker, role, "amber", [
-                    {
-                      text: {
-                        id: "Subhanallah! Bersama Syekh Yusuf al-Makassari dan Syekh Abdus Samad al-Palimbani, ketekunan ilmu, kerendahan hati, dan pengabdian mereka menjadi teladan bagi kita semua. Terimalah Bab Kelima dan Terakhir!",
-                        en: "Subhanallah! Along with Syekh Yusuf al-Makassari and Syekh Abdus Samad al-Palimbani, their dedication to scholarship, humility, and service remains a beacon for us today. Receive the Fifth and Final Chapter!"
-                      },
-                      onFinish: () => completeChapter(5, null)
-                    }
-                  ]);
-                }
-              },
-              {
-                label: {
-                  id: "Ulama Nusantara tidak pernah menulis kitab ataupun berdakwah di luar desa asal mereka.",
-                  en: "Indonesian scholars never wrote books or traveled beyond their home villages."
-                },
-                onSelect: () => {
-                  startDialogue(speaker, role, "amber", [
-                    {
-                      text: {
-                        id: "Sebaliknya! Para ulama dari Banten, Makassar, Palembang, Aceh, hingga Jawa mengajar di Makkah dan menulis kitab rujukan yang dipelajari di seluruh dunia.",
-                        en: "On the contrary! Scholars from Banten, Makassar, Palembang, Aceh, and Java taught in Mecca and wrote classics studied worldwide."
-                      }
-                    }
-                  ]);
-                }
+        updateHUD();
+        saveGame(true);
+
+        if (!state.flags.ch5_monument_read) {
+          startDialogue(speaker, role, "npc_nabila", [
+            {
+              text: {
+                id: `Selamat datang di Suaka Warisan Para Ulama, ${state.playerName}. Di tempat bersejarah ini kami menjaga Bab Kelima Kitab Kebijaksanaan yang mengisahkan jejak para Ulama Nusantara.`,
+                en: `Welcome to the Sanctuary of the Legacy of Scholars, ${state.playerName}. In this historic sanctuary we safeguard the Fifth Chapter of The Book of Wisdom, chronicling the scholars of Nusantara.`
               }
-            ]
+            },
+            {
+              text: {
+                id: "Sebelum kita menyatukan lembaran Bab Kelima, pelajarilah terlebih dahulu Monumen Ulama Nusantara yang berada di pelataran utara tepat di belakangku, lalu kembalilah ke sini!",
+                en: "Before we restore the Fifth Chapter scroll, please study the Monument of Ulama Nusantara in the northern courtyard right behind me, then return here!"
+              }
+            }
+          ]);
+          return;
+        }
+      }
+
+      if (q.step === 1 && !state.flags.ch5_monument_read) {
+        startDialogue(speaker, role, "npc_nabila", [
+          {
+            text: {
+              id: "Pelajarilah Monumen Ulama Nusantara di pelataran utara tepat di depan gedung Suaka Arsip Nusantara, lalu kembalilah kepadaku.",
+              en: "Please study the Monument of Ulama Nusantara in the northern courtyard right in front of the Archive Sanctuary, then return to me."
+            }
           }
         ]);
+        return;
       }
+
+      // Step 2: Player has read the monument and returns to complete Chapter 5
+      q.step = 2;
+      q.stateId = "MONUMENT_STUDIED";
+      startDialogue(speaker, role, "npc_nabila", [
+        {
+          text: {
+            id: "Engkau telah mempelajari Monumen Ulama Nusantara! Dari Syekh Nawawi al-Bantani, Syekh Yusuf al-Makassari, Syekh Abdus Samad al-Palimbani, hingga Kyai Sholeh Darat, keteladanan apakah yang mereka wariskan kepada kita?",
+            en: "You have studied the Monument of Ulama Nusantara! From Syekh Nawawi al-Bantani, Syekh Yusuf al-Makassari, Syekh Abdus Samad al-Palimbani, to Kyai Sholeh Darat, what legacy do their lives teach us?"
+          }
+        },
+        {
+          text: {
+            id: "Pilih kesimpulan yang paling tepat:",
+            en: "Choose the most accurate reflection:"
+          },
+          choices: [
+            {
+              label: {
+                id: "Tekun menuntut ilmu, produktif menulis karya yang bermanfaat bagi umat, berakhlak mulia, dan cinta tanah air.",
+                en: "Persevering in seeking knowledge, writing beneficial works for humanity, upholding noble character, and loving the homeland."
+              },
+              onSelect: () => {
+                q.completed = true;
+                q.stateId = "COMPLETED";
+                giveItem("chapter_5_scroll");
+                unlockCodex("codex_ch5_ulama");
+                gainExp(180);
+                gainFaithScore(40);
+                completeChapter(5, null);
+                saveGame(true);
+
+                startDialogue(speaker, role, "npc_nabila", [
+                  {
+                    text: {
+                      id: `Masyaallah, jawaban yang sangat tepat, ${state.playerName}! Para ulama Nusantara membuktikan bahwa kedalaman ilmu, kerendahan hati, dan pengabdian tulus mampu menerangi dunia lintas generasi. Terimalah Bab V dari Kitab Kebijaksanaan!`,
+                      en: `Masha'Allah, a truly insightful answer, ${state.playerName}! The scholars of Nusantara proved that deep scholarship, humility, and sincere service can illuminate the world across generations. Receive Chapter V of The Book of Wisdom!`
+                    }
+                  },
+                  {
+                    text: {
+                      id: "Kini seluruh lima gulungan bab Kitab Kebijaksanaan telah lengkap berada di tanganmu! Pintu menuju AULA KEBIJAKSANAAN telah terbuka untuk menyelesaikan Misi Akhir: Halaman Terakhir.",
+                      en: "All five chapter scrolls of The Book of Wisdom are now gathered in your hands! The gateway to THE HALL OF WISDOM is now open for the Final Quest: The Last Page."
+                    },
+                    choices: [
+                      {
+                        label: { id: "✨ Masuki Aula Kebijaksanaan Sekarang", en: "✨ Enter The Hall of Wisdom Now" },
+                        onSelect: () => { closeDialogue(); travelToRegion(6); }
+                      },
+                      {
+                        label: { id: "Tetap Menjelajah di Sini (Buka Peta Dunia [M] Nanti)", en: "Continue Exploring Here (Use World Map [M] Later)" },
+                        onSelect: () => closeDialogue()
+                      }
+                    ]
+                  }
+                ]);
+              }
+            },
+            {
+              label: {
+                id: "Menyimpan ilmu hanya untuk diri sendiri dan enggan mengajarkannya kepada masyarakat.",
+                en: "Keeping knowledge strictly to oneself and refusing to teach or benefit the community."
+              },
+              onSelect: () => {
+                startDialogue(speaker, role, "npc_nabila", [
+                  {
+                    text: {
+                      id: "Kurang tepat. Para ulama Nusantara justru dikenal karena kegigihan mereka menulis kitab dan mendidik masyarakat luas. Mari pilih kembali!",
+                      en: "Not quite. The scholars of Nusantara are renowned for writing accessible treatises and educating the wider community. Let us reflect again!"
+                    }
+                  }
+                ]);
+              }
+            }
+          ]
+        }
+      ]);
     }
 
-    /*************************************************************************
-     * 7B. THE HALL OF WISDOM — FINAL QUEST ("THE LAST PAGE"), CINEMATIC & CREDITS
-     *************************************************************************/
+    // --- CHAPTER 6 (THE HALL OF WISDOM) SCRIPTS ---
     function triggerHallOfWisdomIntro() {
-      if (state.flags.hall_intro_seen) return;
+      validateAndSyncQuests();
       state.flags.hall_intro_seen = true;
       const qFinal = state.quests.q_final_ending;
       if (!qFinal.completed && qFinal.step < 1) {
         qFinal.step = 1;
         qFinal.stateId = "PLACE_FIVE_SCROLLS";
-        state.activeQuestId = "q_final_ending";
       }
+      state.activeQuestId = "q_final_ending";
       updateHUD();
       saveGame(true);
 
       startDialogue(
         { id: "Master Al-Farisi", en: "Master Al-Farisi" },
         { id: "Penjaga Aula Kebijaksanaan", en: "Guardian of the Hall of Wisdom" },
-        "scholar",
+        "npc_alfarisi",
         [
           {
             text: {
-              id: `Selamat datang di Aula Kebijaksanaan, ${state.playerName}. Lihatlah ke tengah pelataran—kelima gulungan bab yang engkau pulihkan dari seluruh penjuru Ardhana kini melayang mengelilingi Mimbar Agung.`,
-              en: `Welcome to The Hall of Wisdom, ${state.playerName}. Look toward the central dais—the five chapter scrolls you recovered from across Ardhana now orbit the Grand Pedestal.`
+              id: `Selamat datang di Aula Kebijaksanaan, ${state.playerName}. Lihatlah kelima gulungan bab yang telah engkau pulihkan dari seluruh penjuru Ardhana kini melayang mengelilingi Mimbar Agung.`,
+              en: `Welcome to The Hall of Wisdom, ${state.playerName}. Behold how the five chapter scrolls you recovered from across Ardhana now hover around the Grand Pedestal.`
             }
           },
           {
             text: {
-              id: "Dekatilah Mimbar Agung Kitab Kebijaksanaan dan tekan [E] untuk menyatukan kelima gulungan tersebut ke dalam kitab kuno!",
-              en: "Approach the Grand Pedestal of The Book of Wisdom and press [E] to place all five sections into the ancient tome!"
+              id: "Dekatilah Mimbar Agung di tengah pelataran suci ini dan satukan kelima gulungan tersebut ke dalam Kitab Kebijaksanaan!",
+              en: "Approach the Grand Pedestal at the heart of this sanctuary and place all five scrolls into The Book of Wisdom!"
             }
           }
         ]
@@ -6392,66 +6572,31 @@
     }
 
     function interactGrandPedestal() {
-      if (!areAllFiveChaptersCompleted()) {
+      validateAndSyncQuests();
+      const qFinal = state.quests.q_final_ending;
+
+      if (state.endingCompleted) {
         startDialogue(
           { id: "Mimbar Agung Kitab Kebijaksanaan", en: "Grand Pedestal of The Book of Wisdom" },
           { id: "Aula Kebijaksanaan", en: "The Hall of Wisdom" },
           "amber",
-          [{
-            text: {
-              id: "Kitab Kebijaksanaan masih menunggu kelima bab utamanya dipulihkan.",
-              en: "The Book of Wisdom still awaits the restoration of all five of its core chapters."
-            }
-          }]
-        );
-        return;
-      }
-
-      const qFinal = state.quests.q_final_ending;
-
-      // Post-game Epilogue inspection of the completed Book of Wisdom
-      if (state.endingCompleted) {
-        const vowInscription = state.finalChoiceId === "character"
-          ? {
-              id: "'Aku akan menjaga akhlak mulia, menepati setiap janji, menjaga lisan, dan menyayangi sesama dalam kehidupan sehari-hari.'",
-              en: "'I will uphold noble character, honor every promise, guard my speech, and show compassion in everyday life.'"
-            }
-          : (state.finalChoiceId === "service"
-              ? {
-                  id: "'Aku akan mengabdikan ilmuku untuk kemaslahatan masyarakat, menjaga perdamaian, dan melindungi kehormatan sesama.'",
-                  en: "'I will dedicate my knowledge to serving the community, fostering peace, and protecting human dignity.'"
-                }
-              : {
-                  id: "'Aku akan terus menuntut ilmu sepanjang hayat, berpikir kritis sebagai Ulil Albab, dan membagikan hikmah dengan santun.'",
-                  en: "'I will continue seeking knowledge throughout life, reflecting critically as Ulil Albab, and sharing wisdom with grace.'"
-                }
-            );
-        startDialogue(
-          { id: "Kitab Kebijaksanaan yang Utuh", en: "The Restored Book of Wisdom" },
-          { id: "Aula Kebijaksanaan • Epilog", en: "The Hall of Wisdom • Epilogue" },
-          "amber",
           [
             {
               text: {
-                id: `Kitab Kebijaksanaan memancarkan cahaya keemasan yang tenang. Di halaman terakhirnya, terukir ikrar ${state.playerName}: ${loc(vowInscription)}`,
-                en: `The Book of Wisdom radiates a serene golden light. Upon its final page shines the vow of ${state.playerName}: ${loc(vowInscription)}`
+                id: "Kitab Kebijaksanaan bersinar tenang di atas Mimbar Agung. Apakah engkau ingin menyaksikan kembali sinematik penutup perjalananmu?",
+                en: "The Book of Wisdom glows serenely upon the Grand Pedestal. Would you like to replay the ending cinematic of your journey?"
               },
               choices: [
                 {
-                  label: {
-                    id: "✨ Saksikan Kembali Layar Akhir & Statistik Perjalanan",
-                    en: "✨ View Journey Completed Screen & Statistics"
-                  },
-                  onSelect: () => {
-                    closeDialogue();
-                    openEndingScreenModal();
-                  }
+                  label: { id: "✨ Putar Kembali Sinematik Penutup", en: "✨ Replay Ending Cinematic" },
+                  onSelect: () => { closeDialogue(); startEndingCinematic(); }
                 },
                 {
-                  label: {
-                    id: "Lanjutkan Menjelajah",
-                    en: "Continue Exploring"
-                  },
+                  label: { id: "🏆 Lihat Statistik Penyelesaian & Kredit", en: "🏆 View Completion Statistics & Credits" },
+                  onSelect: () => { closeDialogue(); openEndingScreenModal(); }
+                },
+                {
+                  label: { id: "Lanjut Menjelajah", en: "Continue Exploring" },
                   onSelect: () => closeDialogue()
                 }
               ]
@@ -6461,28 +6606,60 @@
         return;
       }
 
-      // STAGE 1: Place all 5 collected sections into The Book of Wisdom
       if (!state.flags.hall_scrolls_placed) {
         startDialogue(
           { id: "Mimbar Agung Kitab Kebijaksanaan", en: "Grand Pedestal of The Book of Wisdom" },
-          { id: "Misi Akhir — Halaman Terakhir", en: "Final Quest — The Last Page" },
+          { id: "Aula Kebijaksanaan", en: "The Hall of Wisdom" },
           "amber",
           [
             {
               text: {
-                id: "Kelima gulungan bab Kitab Kebijaksanaan bergetar lembut di dekat Mimbar Agung: Bab I (Ulil Albab), Bab II (Syu'abul Iman), Bab III (Penjaga Akal & Perdamaian), Bab IV (Harmoni Dakwah), dan Bab V (Jejak Ulama Nusantara).",
-                en: "The five collected sections of The Book of Wisdom hum gently around the Grand Pedestal: Chapter I (Ulil Albab), Chapter II (Shu'abul Iman), Chapter III (Guardians of Sound Mind), Chapter IV (Harmony of Dakwah), and Chapter V (Legacy of Nusantara Scholars)."
+                id: "Kelima gulungan bab berputar lembut di atas Kitab Kebijaksanaan. Tempatkan seluruh gulungan untuk memulihkan kitab kuno ini?",
+                en: "The five recovered chapter scrolls orbit gently above The Book of Wisdom. Place all five sections into the ancient tome?"
               },
               choices: [
                 {
-                  label: {
-                    id: "📜 Tempatkan Kelima Bab ke dalam Kitab Kebijaksanaan",
-                    en: "📜 Place All Five Sections into The Book of Wisdom"
-                  },
+                  label: { id: "✨ Satukan Kelima Bab ke dalam Kitab Kebijaksanaan", en: "✨ Place All Five Sections into The Book of Wisdom" },
                   onSelect: () => {
                     closeDialogue();
-                    startScrollRestorationAnimation();
+                    restorationAnim.active = true;
+                    restorationAnim.tick = 0;
+                    sound.playQuestComplete();
+                    spawnSparkles(12 * 16, 7 * 16, "#f7ce68", 32);
+
+                    restorationAnim.onComplete = () => {
+                      state.flags.hall_scrolls_placed = true;
+                      qFinal.step = 2;
+                      qFinal.stateId = "BLANK_PAGE_REVEALED";
+                      updateHUD();
+                      saveGame(true);
+                      showToast(t("toastBookRestored"), "gold");
+
+                      startDialogue(
+                        { id: "Mimbar Agung Kitab Kebijaksanaan", en: "Grand Pedestal of The Book of Wisdom" },
+                        { id: "Halaman Terakhir Terbuka", en: "The Final Page Opens" },
+                        "amber",
+                        [
+                          {
+                            text: {
+                              id: "Satu demi satu, kelima gulungan bab menyatu ke dalam lembaran Kitab Kebijaksanaan. Cahaya keemasan memenuhi halaman-halamannya hingga kitab itu membuka Halaman Terakhir...",
+                              en: "One by one, the five scrolls merge into the pages of The Book of Wisdom. Golden light fills the bindings until the tome opens to its Final Page..."
+                            }
+                          },
+                          {
+                            text: {
+                              id: "Namun, Halaman Terakhir tersebut tampak benar-benar kosong! Bicaralah dengan Master Al-Farisi di samping mimbar untuk mengetahui makna di balik halaman kosong ini.",
+                              en: "However, the Final Page appears completely blank! Speak with Master Al-Farisi beside the pedestal to uncover the meaning behind this blank page."
+                            }
+                          }
+                        ]
+                      );
+                    };
                   }
+                },
+                {
+                  label: { id: "Tunggu Sebentar", en: "Wait a Moment" },
+                  onSelect: () => closeDialogue()
                 }
               ]
             }
@@ -6491,77 +6668,38 @@
         return;
       }
 
-      // STAGE 2: After placing scrolls, before hearing Master Al-Farisi's revelation
-      if (state.flags.hall_scrolls_placed && !state.flags.hall_revelation_heard) {
+      if (!state.flags.hall_revelation_heard) {
         startDialogue(
           { id: "Mimbar Agung Kitab Kebijaksanaan", en: "Grand Pedestal of The Book of Wisdom" },
-          { id: "Halaman Terakhir yang Kosong", en: "The Blank Final Page" },
+          { id: "Halaman Terakhir", en: "The Last Page" },
           "amber",
           [
             {
               text: {
-                id: "Kelima bab telah menyatu dalam cahaya keemasan, namun halaman terakhir Kitab Kebijaksanaan tampak kosong tanpa satu huruf pun.",
-                en: "All five chapters have merged in golden light, yet the final page of The Book of Wisdom appears completely blank."
-              },
-              onFinish: () => interactHallMentor()
+                id: "Halaman terakhir Kitab Kebijaksanaan tampak putih bersih tanpa satu huruf pun. Bicaralah dengan Master Al-Farisi di sebelah kiri mimbar untuk memahami rahasia halaman ini!",
+                en: "The final page of The Book of Wisdom lies completely blank without a single letter. Speak with Master Al-Farisi to the left of the pedestal to understand its secret!"
+              }
             }
           ]
         );
         return;
       }
 
-      // STAGE 3: Final Player Interaction with the Blank Final Page (3 Meaningful Choices)
+      // Step 3: Player has heard the revelation and interacts with the final page to choose their vow
       presentFinalPageChoice();
     }
 
-    function startScrollRestorationAnimation() {
-      restorationAnim.active = true;
-      restorationAnim.tick = 0;
-      sound.playItemGet();
-
-      restorationAnim.onComplete = () => {
-        state.flags.hall_scrolls_placed = true;
-        const qFinal = state.quests.q_final_ending;
-        qFinal.step = 2;
-        qFinal.stateId = "BLANK_PAGE_REVEALED";
-        sound.playQuestComplete();
-        spawnSparkles(12 * 16, 7 * 16, "#f5c96a", 36);
-        showToast(t("toastBookRestored"), "gold");
-        updateHUD();
-        saveGame(true);
-
-        startDialogue(
-          { id: "Kitab Kebijaksanaan", en: "The Book of Wisdom" },
-          { id: "Pemulihan Selesai", en: "Restoration Complete" },
-          "amber",
-          [
-            {
-              text: {
-                id: "Satu per satu, kelima gulungan bab melayang masuk ke dalam sampul Kitab Kebijaksanaan. Cahaya keemasan memenuhi setiap lembarannya, lalu kitab itu terbuka menuju halaman paling akhir...",
-                en: "One by one, the five sections float into the binding of The Book of Wisdom. Golden light fills its parchment, and the ancient book opens to reveal its final page..."
-              }
-            },
-            {
-              text: {
-                id: "Namun, halaman terakhir itu tampak kosong sama sekali! Bicaralah dengan Master Al-Farisi di samping mimbar untuk mengetahui maknanya.",
-                en: "However, the final page appears completely blank! Speak with Master Al-Farisi beside the pedestal to understand why."
-              }
-            }
-          ]
-        );
-      };
-    }
-
     function interactHallMentor() {
+      validateAndSyncQuests();
       const speaker = { id: "Master Al-Farisi", en: "Master Al-Farisi" };
       const role = { id: "Penjaga Aula Kebijaksanaan", en: "Guardian of the Hall of Wisdom" };
 
       if (state.endingCompleted) {
-        startDialogue(speaker, role, "scholar", [
+        startDialogue(speaker, role, "npc_alfarisi", [
           {
             text: {
-              id: `Halaman terakhir yang engkau tulis dengan ikrarmu terus bercahaya, ${state.playerName}. Ingatlah: ilmu adalah cahaya, akhlak adalah buahnya, dan amal kebaikan adalah buktinya.`,
-              en: `The final page you inscribed with your vow continues to shine, ${state.playerName}. Remember: knowledge is light, character is its fruit, and righteous action is its proof.`
+              id: `Halaman terakhir itu kini bersinar dengan ikrarmu, ${state.playerName}. Teruslah mengamalkan ilmu, menjaga akhlak, dan menebar kebaikan di mana pun engkau berada.`,
+              en: `The final page now shines with your vow, ${state.playerName}. Continue living your knowledge, upholding noble character, and spreading goodness wherever you go.`
             }
           }
         ]);
@@ -6569,7 +6707,7 @@
       }
 
       if (!state.flags.hall_scrolls_placed) {
-        startDialogue(speaker, role, "scholar", [
+        startDialogue(speaker, role, "npc_alfarisi", [
           {
             text: {
               id: "Dekatilah Mimbar Agung di tengah ruangan dan satukan kelima gulungan bab yang telah engkau kumpulkan ke dalam Kitab Kebijaksanaan.",
@@ -6588,7 +6726,7 @@
       updateHUD();
       saveGame(true);
 
-      startDialogue(speaker, role, "scholar", [
+      startDialogue(speaker, role, "npc_alfarisi", [
         {
           text: {
             id: `Engkau tampak terkejut melihat halaman terakhir itu kosong, ${state.playerName}. Ketahuilah sebuah rahasia yang dijaga para ulama pendahulu kita: Kitab Kebijaksanaan tidak pernah ditulis untuk memberikan seluruh jawaban secara instan.`,
@@ -7341,9 +7479,25 @@
       if (reg) {
         document.getElementById("hud-chapter-label").textContent = loc(reg.chapterTitle);
         document.getElementById("hud-region-name").textContent = loc(reg.name);
+        const subName = getCurrentSubdistrictName(reg);
         const subEl = document.getElementById("hud-subdistrict-name");
         if (subEl) {
-          subEl.textContent = getCurrentSubdistrictName(reg);
+          subEl.textContent = subName;
+        }
+        // Trigger compact non-blocking notification only when crossing into a new sub-district
+        const subKey = `sub_${reg.id}_${subName}`;
+        if (isGameRunning && lastNotifiedAreaKey && lastNotifiedAreaKey !== subKey && !lastNotifiedAreaKey.startsWith("unlock_")) {
+          showAreaTransitionNotification({
+            areaKey: subKey,
+            icon: "🧭",
+            badge: loc(reg.chapterTitle),
+            tag: loc(reg.name),
+            title: subName,
+            subtitle: loc(reg.subtitle),
+            duration: 2300
+          });
+        } else if (!lastNotifiedAreaKey) {
+          lastNotifiedAreaKey = subKey;
         }
       }
 
@@ -7770,9 +7924,22 @@
 
       sound.playTrack(target.bgm);
       closeModal();
+      const subName = getCurrentSubdistrictName(target);
+      lastNotifiedAreaKey = `sub_${target.id}_${subName}`;
       updateHUD();
       saveGame(true);
-      showToast(t("toastArrived", { name: loc(target.name) }), "gold");
+
+      showAreaTransitionNotification({
+        areaKey: `region_${target.id}_${subName}`,
+        icon: target.id === 6 ? "✨" : "🗺",
+        badge: loc(target.chapterTitle),
+        tag: `${t("chShort")} ${target.id}`,
+        title: loc(target.name),
+        subtitle: subName || loc(target.subtitle),
+        duration: 2500,
+        force: true
+      });
+      lastNotifiedAreaKey = `sub_${target.id}_${subName}`;
 
       // Trigger cinematic introduction upon first entering The Hall of Wisdom
       if (regionId === 6 && !state.flags.hall_intro_seen) {
@@ -9218,6 +9385,7 @@
       ensureSafePlayerPosition();
       snapCameraToPlayer();
       markExploredAroundPlayer();
+      lastNotifiedAreaKey = `sub_${reg.id}_${getCurrentSubdistrictName(reg)}`;
       sound.playTrack(reg.bgm);
       updateHUD();
 
