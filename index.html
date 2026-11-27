@@ -39,21 +39,20 @@
       overflow: hidden;
     }
 
-    /* Compact 16:9 Indie RPG Viewport Frame — Never Stretches X/Y Independently */
+    /* Large Responsive Indie RPG Viewport Frame (~96% width x ~92% height, Dynamic Aspect Ratio) */
     #game-container {
       position: relative;
-      aspect-ratio: 16 / 9;
-      width: min(91vw, 1100px, calc(89vh * (16 / 9)));
-      height: min(89vh, calc(min(91vw, 1100px) * (9 / 16)));
-      max-width: 1100px;
-      max-height: 618.75px;
+      width: 96vw;
+      height: 92vh;
+      max-width: 96vw;
+      max-height: 92vh;
       border: 3px solid #d4a853;
-      border-radius: 8px;
+      border-radius: 10px;
       box-shadow:
         0 0 0 2px #090c14,
         0 0 0 5px #2b3552,
-        0 20px 60px rgba(0, 0, 0, 0.95),
-        0 0 36px rgba(245, 201, 106, 0.12);
+        0 24px 70px rgba(0, 0, 0, 0.95),
+        0 0 42px rgba(245, 201, 106, 0.14);
       background-color: #080b12;
       overflow: hidden;
     }
@@ -62,7 +61,6 @@
       display: block;
       width: 100%;
       height: 100%;
-      object-fit: contain;
     }
 
     .font-pixel-title {
@@ -250,11 +248,11 @@
     }
   </style>
 </head>
-<body class="relative w-screen h-screen overflow-hidden flex items-center justify-center bg-[#05070c] p-1 sm:p-3">
+<body class="relative w-screen h-screen overflow-hidden flex items-center justify-center bg-[#05070c]">
 
-  <!-- MAIN GAME VIEWPORT (Compact Centered 16:9 RPG Window) -->
+  <!-- MAIN GAME VIEWPORT (Large 96vw x 92vh Responsive RPG Window) -->
   <div id="game-container" class="relative flex items-center justify-center overflow-hidden">
-    <canvas id="game-canvas" width="640" height="360"></canvas>
+    <canvas id="game-canvas" width="960" height="540"></canvas>
 
     <!-- Scanline effect layer (toggleable in Settings) -->
     <div id="scanline-layer" class="scanlines absolute inset-0 z-10 hidden"></div>
@@ -262,9 +260,9 @@
     <!-- ================================================================= -->
     <!-- TITLE SCREEN OVERLAY                                              -->
     <!-- ================================================================= -->
-    <div id="title-screen" class="absolute inset-0 z-40 flex flex-col items-center justify-between p-4 sm:p-8 bg-gradient-to-b from-[#0b1021]/80 via-[#0d1426]/65 to-[#080b12]/95">
+    <div id="title-screen" class="absolute inset-0 z-40 flex flex-col items-center justify-between p-5 sm:p-10 bg-gradient-to-b from-[#0b1021]/80 via-[#0d1426]/65 to-[#080b12]/95 overflow-y-auto">
       <!-- Top Badge & Language Selector Bar -->
-      <div class="w-full max-w-4xl flex flex-wrap items-center justify-between gap-2 text-sm sm:text-base text-amber-200/90 px-2">
+      <div class="w-full max-w-6xl flex flex-wrap items-center justify-between gap-3 text-sm sm:text-base text-amber-200/90 px-2">
         <div class="flex items-center gap-2">
           <span id="ui-title-version" class="rpg-subpanel px-3 py-1 border border-amber-500/40">VER 1.1 • ARDHANA CHRONICLES</span>
           <span id="ui-title-badge" class="rpg-subpanel px-3 py-1 border border-emerald-500/40 hidden md:inline">PAI GRADE 11 • SEMESTER 1 ADVENTURE RPG</span>
@@ -344,229 +342,261 @@
       </div>
 
       <!-- Footer Info -->
-      <div class="w-full max-w-4xl flex flex-col sm:flex-row items-center justify-between text-slate-400 text-sm sm:text-base gap-1">
+      <div class="w-full max-w-6xl flex flex-col sm:flex-row items-center justify-between text-slate-400 text-sm sm:text-base gap-1 px-2">
         <span id="ui-title-footer-controls">Controls: [WASD / Arrows] Move • [E / Space] Interact • [J] Journal • [C] Codex • [M] World Map</span>
         <span id="ui-title-footer-tech">100% Genuine Pixel Art • Web Audio Chiptune Synth</span>
       </div>
     </div>
 
     <!-- ================================================================= -->
-    <!-- IN-GAME HUD                                                       -->
+    <!-- IN-GAME HUD (Spacious 4-Corner Layout — No Overlapping Panels)    -->
     <!-- ================================================================= -->
-    <div id="hud-layer" class="absolute inset-0 z-20 pointer-events-none hidden flex-col justify-between p-2 sm:p-4">
-      <!-- Top Bar -->
-      <div class="flex flex-wrap items-start justify-between gap-2 w-full">
+    <div id="hud-layer" class="absolute inset-0 z-20 pointer-events-none hidden flex-col justify-between p-3 sm:p-5 lg:p-6">
+      <!-- TOP HUD ROW: Top-Left Player Status | Top-Center Location | Top-Right Quest & Minimap -->
+      <div class="grid grid-cols-1 md:grid-cols-12 items-start gap-3 w-full">
         
-        <!-- Left: Player Portrait, Level, EXP & Wisdom Points -->
-        <div class="rpg-window p-2 sm:p-2.5 flex items-center gap-3 pointer-events-auto">
-          <div class="relative w-12 h-12 sm:w-14 sm:h-14 rpg-subpanel flex items-center justify-center overflow-hidden shrink-0 border-2 border-amber-400">
-            <canvas id="hud-portrait-canvas" width="32" height="32" class="w-full h-full"></canvas>
-            <span id="hud-level-badge" class="absolute bottom-0 right-0 bg-amber-500 text-slate-950 font-pixel-title text-[10px] px-1 leading-tight">
-              LV1
-            </span>
-          </div>
-
-          <div class="flex flex-col min-w-[155px] sm:min-w-[185px]">
-            <div class="flex items-center justify-between gap-2">
-              <span id="hud-player-name" class="text-amber-300 font-bold text-lg sm:text-xl leading-none">Rayyan</span>
-              <span id="hud-title-rank" class="text-xs sm:text-sm px-1.5 py-0.5 rounded bg-emerald-900/70 text-emerald-300 border border-emerald-500/40">
-                Seeker
+        <!-- TOP LEFT (Cols 1-4): Player Portrait, Name, Level, EXP & Wisdom Score -->
+        <div class="md:col-span-4 flex items-start justify-start">
+          <div class="rpg-window px-3.5 py-3 flex items-center gap-3.5 pointer-events-auto shadow-xl max-w-full">
+            <div class="relative w-14 h-14 sm:w-16 sm:h-16 rpg-subpanel flex items-center justify-center overflow-hidden shrink-0 border-2 border-amber-400">
+              <canvas id="hud-portrait-canvas" width="32" height="32" class="w-full h-full"></canvas>
+              <span id="hud-level-badge" class="absolute bottom-0 right-0 bg-amber-500 text-slate-950 font-pixel-title text-[10px] px-1.5 py-0.5 leading-none">
+                LV1
               </span>
             </div>
 
-            <!-- Knowledge EXP Bar -->
-            <div class="mt-1.5">
-              <div class="flex justify-between text-xs sm:text-sm text-slate-300 leading-none mb-0.5">
-                <span id="ui-hud-exp-label">KNOWLEDGE EXP</span>
-                <span id="hud-exp-text">0 / 100</span>
+            <div class="flex flex-col min-w-[175px] sm:min-w-[215px]">
+              <div class="flex items-center justify-between gap-2">
+                <span id="hud-player-name" class="text-amber-300 font-bold text-xl sm:text-2xl leading-none truncate">Rayyan</span>
+                <span id="hud-title-rank" class="text-xs sm:text-sm px-2 py-0.5 rounded bg-emerald-900/80 text-emerald-300 border border-emerald-500/40 shrink-0">
+                  Seeker
+                </span>
               </div>
-              <div class="w-full h-2.5 bg-slate-950 rounded-sm overflow-hidden border border-slate-600">
-                <div id="hud-exp-bar" class="h-full bg-gradient-to-r from-cyan-400 to-emerald-400 transition-all duration-300" style="width: 0%"></div>
-              </div>
-            </div>
 
-            <!-- Wisdom Points & Chapters Restored -->
-            <div class="flex items-center justify-between mt-1.5 text-xs sm:text-sm">
-              <span class="text-amber-300 flex items-center gap-1">
-                <span>✦</span> <span id="ui-hud-wisdom-label">Wisdom Score:</span> <strong id="hud-faith-points">0</strong>
-              </span>
-              <span class="text-cyan-300 flex items-center gap-1">
-                <span>📜</span> <strong id="hud-chapters-count">0/5</strong>
-              </span>
+              <!-- Knowledge EXP Bar -->
+              <div class="mt-2">
+                <div class="flex justify-between text-xs sm:text-sm text-slate-200 leading-none mb-1">
+                  <span id="ui-hud-exp-label">KNOWLEDGE EXP</span>
+                  <span id="hud-exp-text" class="font-semibold text-cyan-300">0 / 100</span>
+                </div>
+                <div class="w-full h-3 bg-slate-950 rounded-sm overflow-hidden border border-slate-600 p-[1px]">
+                  <div id="hud-exp-bar" class="h-full bg-gradient-to-r from-cyan-400 to-emerald-400 transition-all duration-300" style="width: 0%"></div>
+                </div>
+              </div>
+
+              <!-- Wisdom Points & Chapters Restored -->
+              <div class="flex items-center justify-between mt-2 pt-1 border-t border-slate-700/70 text-xs sm:text-sm">
+                <span class="text-amber-300 flex items-center gap-1">
+                  <span>✦</span> <span id="ui-hud-wisdom-label">Wisdom Score:</span> <strong id="hud-faith-points" class="text-white">0</strong>
+                </span>
+                <span class="text-cyan-300 flex items-center gap-1">
+                  <span>📜</span> <strong id="hud-chapters-count">0/5</strong>
+                </span>
+              </div>
             </div>
           </div>
         </div>
 
-        <!-- Center: Location Banner & Live Pixel Minimap -->
-        <div class="flex flex-col items-center gap-1.5 pointer-events-auto">
-          <div class="rpg-window px-3.5 py-1.5 hidden md:flex flex-col items-center">
-            <span id="hud-chapter-label" class="text-xs uppercase tracking-widest text-amber-300/90">CHAPTER 1</span>
-            <span id="hud-region-name" class="font-pixel-title text-xs sm:text-sm text-white tracking-wide mt-0.5">CITY OF KNOWLEDGE</span>
-            <span id="hud-subdistrict-name" class="text-xs text-cyan-300 tracking-wide mt-0.5">Observatory Plaza</span>
+        <!-- TOP CENTER (Cols 5-7): Region & Sub-District Banner -->
+        <div class="md:col-span-4 hidden md:flex flex-col items-center justify-start pointer-events-auto">
+          <div class="rpg-window px-5 py-2 flex flex-col items-center text-center shadow-lg">
+            <div class="flex items-center gap-2">
+              <span class="text-amber-400 text-xs">✦</span>
+              <span id="hud-chapter-label" class="text-xs sm:text-sm uppercase tracking-widest text-amber-300 font-semibold">CHAPTER 1</span>
+              <span class="text-amber-400 text-xs">✦</span>
+            </div>
+            <span id="hud-region-name" class="font-pixel-title text-xs lg:text-sm text-white tracking-wide mt-0.5">CITY OF KNOWLEDGE</span>
+            <span id="hud-subdistrict-name" class="text-xs sm:text-sm text-cyan-300 tracking-wide mt-0.5">Observatory Plaza</span>
           </div>
         </div>
 
-        <!-- Right: Active Quest Tracker, Live Minimap & Quick Menu Buttons -->
-        <div class="flex flex-col items-end gap-1.5 pointer-events-auto">
-          <!-- Menu Bar Buttons -->
-          <div class="rpg-window p-1.5 flex items-center gap-1 sm:gap-1.5">
-            <button data-menu="inventory" class="hud-menu-btn rpg-btn px-2 sm:px-2.5 py-1 text-sm sm:text-base flex items-center gap-1">
-              <span>🎒</span><span id="ui-hud-btn-bag" class="hidden sm:inline">Bag</span><span class="text-amber-300 text-xs">[I]</span>
+        <!-- TOP RIGHT (Cols 8-12): Active Quest Tracker & Live Pixel Minimap -->
+        <div class="md:col-span-4 flex items-start justify-end gap-2.5 pointer-events-auto">
+          <!-- Active Quest Tracker Box -->
+          <div id="hud-quest-tracker" class="rpg-window px-3.5 py-2.5 w-full max-w-[270px] sm:max-w-[310px] cursor-pointer hover:border-amber-300 transition shadow-xl">
+            <div class="flex items-center justify-between text-xs text-amber-300 uppercase tracking-wider border-b border-slate-700 pb-1 mb-1.5">
+              <span id="hud-tracker-type" class="font-bold">★ MAIN QUEST</span>
+              <div class="flex items-center gap-1.5">
+                <span id="hud-tracker-progress" class="px-1.5 py-0.5 rounded bg-slate-900 text-cyan-300 border border-cyan-500/30 text-[11px]">Step 1/7</span>
+                <span id="hud-tracker-region" class="text-slate-400">CH.1</span>
+              </div>
+            </div>
+            <div id="hud-quest-title" class="text-lg sm:text-xl font-bold text-white leading-tight">
+              Signs of Ulil Albab
+            </div>
+            <div id="hud-quest-objective" class="text-sm sm:text-base text-emerald-300 leading-snug mt-1">
+              • Speak with Master Al-Farisi at the Grand Observatory
+            </div>
+            <!-- Quest Step Progress Bar -->
+            <div class="w-full h-1.5 bg-slate-950 rounded-sm overflow-hidden border border-slate-700 mt-2">
+              <div id="hud-quest-progress-bar" class="h-full bg-gradient-to-r from-amber-400 to-emerald-400 transition-all duration-300" style="width: 15%"></div>
+            </div>
+          </div>
+
+          <!-- Live Pixel-Art Minimap Widget -->
+          <div id="hud-minimap-box" class="rpg-window p-2 hidden xl:flex flex-col items-center cursor-pointer hover:border-amber-300 transition shrink-0 shadow-xl" title="Open World & Regional Map [M]">
+            <div class="w-full flex items-center justify-between text-xs text-amber-300 px-0.5 mb-1">
+              <span id="ui-hud-minimap-label" class="font-bold">MINIMAP</span>
+              <span id="hud-coords-text" class="text-cyan-300">12,14</span>
+            </div>
+            <div class="relative rpg-subpanel border border-amber-500/50 overflow-hidden" style="width: 112px; height: 84px;">
+              <canvas id="hud-minimap-canvas" width="112" height="84" class="w-full h-full block"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- BOTTOM HUD ROW: Bottom-Left Control Hints | Bottom-Center Interaction Prompt | Bottom-Right Shortcuts -->
+      <div id="hud-bottom-bar" class="w-full flex flex-col gap-2">
+        <!-- Context Interaction Prompt (Centered cleanly above bottom bar) -->
+        <div class="w-full flex flex-col items-center pointer-events-none mb-1">
+          <div id="interaction-prompt" class="hidden animate-prompt rpg-window px-5 py-2 text-lg sm:text-xl text-amber-200 border-2 border-amber-400 shadow-2xl flex items-center gap-2.5">
+            <span class="bg-amber-400 text-slate-950 font-pixel-title text-xs px-2 py-1 rounded">E</span>
+            <span id="interaction-prompt-text">Talk to Master Al-Farisi</span>
+          </div>
+        </div>
+
+        <!-- Desktop Bottom Corner Panels: Left Control Hints & Right Menu Shortcuts -->
+        <div class="w-full hidden md:flex items-end justify-between gap-4">
+          <!-- BOTTOM LEFT: Control Hints & Status Pill -->
+          <div class="rpg-window px-3.5 py-2 pointer-events-auto flex items-center gap-3 text-sm lg:text-base text-slate-200 shadow-lg">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
+            <span id="ui-hud-controls-hint">[WASD / Arrows] Move • [E / Space] Interact • [I/J/C/M] Menus</span>
+          </div>
+
+          <!-- BOTTOM RIGHT: Spacious RPG Menu Shortcut Bar -->
+          <div class="rpg-window p-2 flex items-center gap-2 pointer-events-auto shadow-xl">
+            <button data-menu="inventory" class="hud-menu-btn rpg-btn px-3 py-1.5 text-base lg:text-lg flex items-center gap-1.5">
+              <span>🎒</span><span id="ui-hud-btn-bag">Bag</span><span class="text-amber-300 text-xs font-bold">[I]</span>
             </button>
-            <button data-menu="journal" class="hud-menu-btn rpg-btn px-2 sm:px-2.5 py-1 text-sm sm:text-base flex items-center gap-1">
-              <span>📓</span><span id="ui-hud-btn-quests" class="hidden sm:inline">Quests</span><span class="text-amber-300 text-xs">[J]</span>
+            <button data-menu="journal" class="hud-menu-btn rpg-btn px-3 py-1.5 text-base lg:text-lg flex items-center gap-1.5">
+              <span>📓</span><span id="ui-hud-btn-quests">Quests</span><span class="text-amber-300 text-xs font-bold">[J]</span>
             </button>
-            <button data-menu="codex" class="hud-menu-btn rpg-btn px-2 sm:px-2.5 py-1 text-sm sm:text-base flex items-center gap-1">
-              <span>📖</span><span id="ui-hud-btn-codex" class="hidden sm:inline">Codex</span><span class="text-amber-300 text-xs">[C]</span>
+            <button data-menu="codex" class="hud-menu-btn rpg-btn px-3 py-1.5 text-base lg:text-lg flex items-center gap-1.5">
+              <span>📖</span><span id="ui-hud-btn-codex">Codex</span><span class="text-amber-300 text-xs font-bold">[C]</span>
             </button>
-            <button data-menu="map" class="hud-menu-btn rpg-btn px-2 sm:px-2.5 py-1 text-sm sm:text-base flex items-center gap-1">
-              <span>🗺</span><span id="ui-hud-btn-map" class="hidden sm:inline">Map</span><span class="text-amber-300 text-xs">[M]</span>
+            <button data-menu="map" class="hud-menu-btn rpg-btn px-3 py-1.5 text-base lg:text-lg flex items-center gap-1.5">
+              <span>🗺</span><span id="ui-hud-btn-map">Map</span><span class="text-amber-300 text-xs font-bold">[M]</span>
             </button>
-            <button data-menu="achievements" class="hud-menu-btn rpg-btn px-2 sm:px-2.5 py-1 text-sm sm:text-base flex items-center gap-1">
+            <button data-menu="achievements" class="hud-menu-btn rpg-btn px-3 py-1.5 text-base lg:text-lg flex items-center gap-1" title="Achievements [U]">
               <span>🏆</span>
             </button>
-            <button id="btn-hud-mute" class="rpg-btn px-2 py-1 text-sm sm:text-base">
+            <button id="btn-hud-mute" class="rpg-btn px-3 py-1.5 text-base lg:text-lg" title="Mute / Unmute Audio">
               🔊
             </button>
-            <button data-menu="pause" class="hud-menu-btn rpg-btn px-2 sm:px-2.5 py-1 text-sm sm:text-base">
+            <button data-menu="pause" class="hud-menu-btn rpg-btn px-3 py-1.5 text-base lg:text-lg" title="Settings & System [ESC]">
               ⚙️
             </button>
           </div>
+        </div>
 
-          <!-- Compact HUD Row: Live Minimap + Active Quest Tracker -->
-          <div class="flex items-start gap-1.5">
-            <!-- Live Pixel-Art Minimap Widget -->
-            <div id="hud-minimap-box" class="rpg-window p-1.5 hidden sm:flex flex-col items-center cursor-pointer hover:border-amber-300 transition" title="Open World & Regional Map [M]">
-              <div class="w-full flex items-center justify-between text-[10px] text-amber-300 px-0.5 mb-0.5">
-                <span id="ui-hud-minimap-label">MINIMAP</span>
-                <span id="hud-coords-text" class="text-cyan-300">12,14</span>
-              </div>
-              <div class="relative rpg-subpanel border border-amber-500/50 overflow-hidden" style="width: 96px; height: 72px;">
-                <canvas id="hud-minimap-canvas" width="96" height="72" class="w-full h-full block"></canvas>
-              </div>
+        <!-- Mobile / Tablet Touch Controls & Quick Bar -->
+        <div id="touch-controls" class="w-full flex flex-col gap-2 pointer-events-none md:hidden pb-1 px-1">
+          <div class="w-full flex items-end justify-between">
+            <!-- D-Pad -->
+            <div class="relative w-36 h-36 pointer-events-auto opacity-95">
+              <button data-dir="up" class="touch-dpad absolute top-0 left-12 w-12 h-12 rpg-btn flex items-center justify-center text-xl">▲</button>
+              <button data-dir="left" class="touch-dpad absolute top-12 left-0 w-12 h-12 rpg-btn flex items-center justify-center text-xl">◀</button>
+              <button data-dir="right" class="touch-dpad absolute top-12 right-0 w-12 h-12 rpg-btn flex items-center justify-center text-xl">▶</button>
+              <button data-dir="down" class="touch-dpad absolute bottom-0 left-12 w-12 h-12 rpg-btn flex items-center justify-center text-xl">▼</button>
             </div>
 
-            <!-- Active Quest Tracker Box -->
-            <div id="hud-quest-tracker" class="rpg-window px-3 py-2 max-w-[230px] sm:max-w-[260px] w-full cursor-pointer hover:border-amber-300 transition">
-              <div class="flex items-center justify-between text-xs text-amber-300 uppercase tracking-wider border-b border-slate-700 pb-0.5 mb-1">
-                <span id="hud-tracker-type">★ MAIN QUEST</span>
-                <span id="hud-tracker-region" class="text-slate-400">CH.1</span>
+            <!-- Mobile Action & Menu Buttons -->
+            <div class="flex flex-col items-end gap-2 pointer-events-auto opacity-95">
+              <div class="rpg-window p-1.5 flex items-center gap-1.5">
+                <button data-menu="inventory" class="hud-menu-btn rpg-btn px-2.5 py-1 text-sm">🎒</button>
+                <button data-menu="codex" class="hud-menu-btn rpg-btn px-2.5 py-1 text-sm">📖</button>
+                <button data-menu="map" class="hud-menu-btn rpg-btn px-2.5 py-1 text-sm">🗺</button>
+                <button data-menu="pause" class="hud-menu-btn rpg-btn px-2.5 py-1 text-sm">⚙️</button>
               </div>
-              <div id="hud-quest-title" class="text-base sm:text-lg font-bold text-white leading-tight">
-                Signs of Ulil Albab
-              </div>
-              <div id="hud-quest-objective" class="text-sm sm:text-base text-emerald-300 leading-snug mt-0.5">
-                • Speak with Master Al-Farisi at the Grand Observatory
+              <div class="flex items-center gap-3 pb-1">
+                <button id="touch-btn-journal" class="w-12 h-12 rounded-full rpg-btn flex flex-col items-center justify-center text-xs">
+                  <span class="text-base">📓</span>
+                  <span id="ui-touch-quest">QUEST</span>
+                </button>
+                <button id="touch-btn-interact" class="w-16 h-16 rounded-full rpg-btn rpg-btn-gold flex flex-col items-center justify-center font-pixel-title text-xs">
+                  <span class="text-lg">E</span>
+                  <span id="ui-touch-act" class="text-[9px]">ACT</span>
+                </button>
               </div>
             </div>
           </div>
-        </div>
-      </div>
-
-      <!-- Context Interaction Prompt (Bottom Center above dialogue/controls) -->
-      <div class="w-full flex flex-col items-center pointer-events-none mb-2">
-        <div id="interaction-prompt" class="hidden animate-prompt rpg-window px-4 py-1.5 text-base sm:text-lg text-amber-200 border-2 border-amber-400 shadow-lg flex items-center gap-2">
-          <span class="bg-amber-400 text-slate-950 font-pixel-title text-xs px-1.5 py-0.5 rounded">E</span>
-          <span id="interaction-prompt-text">Talk to Master Al-Farisi</span>
-        </div>
-      </div>
-
-      <!-- Mobile / Touch Controls Layer -->
-      <div id="touch-controls" class="w-full flex items-end justify-between pointer-events-none md:hidden pb-1 px-1">
-        <!-- D-Pad -->
-        <div class="relative w-36 h-36 pointer-events-auto opacity-90">
-          <button data-dir="up" class="touch-dpad absolute top-0 left-12 w-12 h-12 rpg-btn flex items-center justify-center text-xl">▲</button>
-          <button data-dir="left" class="touch-dpad absolute top-12 left-0 w-12 h-12 rpg-btn flex items-center justify-center text-xl">◀</button>
-          <button data-dir="right" class="touch-dpad absolute top-12 right-0 w-12 h-12 rpg-btn flex items-center justify-center text-xl">▶</button>
-          <button data-dir="down" class="touch-dpad absolute bottom-0 left-12 w-12 h-12 rpg-btn flex items-center justify-center text-xl">▼</button>
-        </div>
-
-        <!-- Action Buttons -->
-        <div class="flex items-center gap-3 pointer-events-auto opacity-95 pb-2">
-          <button id="touch-btn-journal" class="w-12 h-12 rounded-full rpg-btn flex flex-col items-center justify-center text-xs">
-            <span class="text-base">📓</span>
-            <span id="ui-touch-quest">QUEST</span>
-          </button>
-          <button id="touch-btn-interact" class="w-16 h-16 rounded-full rpg-btn rpg-btn-gold flex flex-col items-center justify-center font-pixel-title text-xs">
-            <span class="text-lg">E</span>
-            <span id="ui-touch-act" class="text-[9px]">ACT</span>
-          </button>
         </div>
       </div>
     </div>
 
     <!-- ================================================================= -->
-    <!-- DIALOGUE WINDOW OVERLAY                                           -->
+    <!-- DIALOGUE WINDOW OVERLAY (Spacious, Balanced Bottom Framing)       -->
     <!-- ================================================================= -->
-    <div id="dialogue-overlay" class="absolute inset-x-0 bottom-0 z-30 p-2 sm:p-5 hidden justify-center pointer-events-auto">
-      <div class="rpg-window w-full max-w-4xl p-3 sm:p-5 flex flex-col gap-3">
-        <div class="flex items-start gap-3 sm:gap-4">
-          <!-- NPC Portrait -->
-          <div class="w-16 h-16 sm:w-20 sm:h-20 rpg-subpanel border-2 border-amber-400 shrink-0 flex items-center justify-center overflow-hidden">
+    <div id="dialogue-overlay" class="absolute inset-x-0 bottom-2 sm:bottom-5 z-30 px-3 sm:px-8 hidden justify-center pointer-events-auto">
+      <div class="rpg-window w-full max-w-4xl p-4 sm:p-6 flex flex-col gap-3.5 shadow-2xl border-3 border-amber-400">
+        <div class="flex items-start gap-4 sm:gap-5">
+          <!-- NPC Portrait with Generous Frame -->
+          <div class="w-16 h-16 sm:w-22 sm:h-22 rpg-subpanel border-2 border-amber-400 shrink-0 flex items-center justify-center overflow-hidden p-0.5 shadow-inner" style="width: 76px; height: 76px;">
             <canvas id="dialogue-portrait-canvas" width="32" height="32" class="w-full h-full"></canvas>
           </div>
 
-          <!-- Speaker & Text Area -->
+          <!-- Speaker Header & Readable Dialogue Body -->
           <div class="flex-1 min-w-0">
-            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-700 pb-1 mb-1.5">
-              <div class="flex items-center gap-2">
-                <span id="dialogue-speaker-name" class="font-pixel-title text-xs sm:text-sm text-amber-300">Master Al-Farisi</span>
-                <span id="dialogue-speaker-role" class="text-xs sm:text-sm px-2 py-0.5 rounded bg-slate-800 text-cyan-300 border border-cyan-500/30">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-700/90 pb-2 mb-2.5">
+              <div class="flex flex-wrap items-center gap-2.5">
+                <span id="dialogue-speaker-name" class="font-pixel-title text-xs sm:text-sm text-amber-300 tracking-wide">Master Al-Farisi</span>
+                <span id="dialogue-speaker-role" class="text-xs sm:text-sm px-2.5 py-0.5 rounded bg-slate-800/90 text-cyan-300 border border-cyan-500/40">
                   Chief Astronomer
                 </span>
               </div>
-              <span id="ui-dialogue-continue" class="text-xs sm:text-sm text-slate-400">[E / Space] Continue</span>
+              <span id="ui-dialogue-continue" class="text-xs sm:text-sm px-2.5 py-0.5 rounded bg-amber-500/15 text-amber-200 border border-amber-400/40 animate-pulse">[E / Space] Continue</span>
             </div>
 
-            <div id="dialogue-text" class="text-lg sm:text-2xl text-slate-100 leading-snug min-h-[3.6rem] sm:min-h-[4.2rem]">
+            <div id="dialogue-text" class="text-xl sm:text-2xl text-slate-100 leading-relaxed min-h-[4rem] sm:min-h-[4.6rem] break-words pr-1">
               Welcome, young traveler...
             </div>
           </div>
         </div>
 
-        <!-- Dialogue Choices Container -->
-        <div id="dialogue-choices" class="flex flex-col gap-2 pt-1 border-t border-slate-700/80 hidden">
+        <!-- Dialogue Choices Container with Comfortable Button Spacing -->
+        <div id="dialogue-choices" class="flex flex-col gap-2.5 pt-3 border-t border-slate-700/80 hidden">
           <!-- Populated dynamically -->
         </div>
       </div>
     </div>
 
     <!-- ================================================================= -->
-    <!-- UNIFIED MODAL MENU OVERLAY (Inventory, Journal, Map, Codex, etc.) -->
+    <!-- UNIFIED MODAL MENU OVERLAY (Spacious Large-Viewport Layout)       -->
     <!-- ================================================================= -->
-    <div id="menu-modal-overlay" class="absolute inset-0 z-30 bg-black/75 backdrop-blur-[2px] p-2 sm:p-6 hidden items-center justify-center">
-      <div class="rpg-window w-full max-w-4xl h-[90vh] max-h-[680px] flex flex-col overflow-hidden">
+    <div id="menu-modal-overlay" class="absolute inset-0 z-30 bg-black/75 backdrop-blur-[2px] p-3 sm:p-7 hidden items-center justify-center">
+      <div class="rpg-window w-full max-w-5xl h-[88%] max-h-[760px] flex flex-col overflow-hidden shadow-2xl">
         
         <!-- Modal Header Tabs -->
-        <div class="bg-[#121622] border-b-2 border-amber-500/60 p-2 sm:p-3 flex flex-wrap items-center justify-between gap-2">
-          <div class="flex flex-wrap items-center gap-1 sm:gap-1.5">
-            <button data-tab="inventory" class="modal-tab-btn rpg-btn px-2.5 sm:px-3 py-1.5 text-base sm:text-lg flex items-center gap-1.5">
+        <div class="bg-[#121622] border-b-2 border-amber-500/60 p-3 sm:p-4 flex flex-wrap items-center justify-between gap-2.5">
+          <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+            <button data-tab="inventory" class="modal-tab-btn rpg-btn px-3 sm:px-3.5 py-1.5 text-base sm:text-lg flex items-center gap-1.5">
               <span>🎒</span> <span id="ui-tab-inventory">Inventory</span>
             </button>
-            <button data-tab="journal" class="modal-tab-btn rpg-btn px-2.5 sm:px-3 py-1.5 text-base sm:text-lg flex items-center gap-1.5">
+            <button data-tab="journal" class="modal-tab-btn rpg-btn px-3 sm:px-3.5 py-1.5 text-base sm:text-lg flex items-center gap-1.5">
               <span>📓</span> <span id="ui-tab-journal">Journal</span>
             </button>
-            <button data-tab="codex" class="modal-tab-btn rpg-btn px-2.5 sm:px-3 py-1.5 text-base sm:text-lg flex items-center gap-1.5">
+            <button data-tab="codex" class="modal-tab-btn rpg-btn px-3 sm:px-3.5 py-1.5 text-base sm:text-lg flex items-center gap-1.5">
               <span>📖</span> <span id="ui-tab-codex">Book of Wisdom</span>
             </button>
-            <button data-tab="map" class="modal-tab-btn rpg-btn px-2.5 sm:px-3 py-1.5 text-base sm:text-lg flex items-center gap-1.5">
+            <button data-tab="map" class="modal-tab-btn rpg-btn px-3 sm:px-3.5 py-1.5 text-base sm:text-lg flex items-center gap-1.5">
               <span>🗺</span> <span id="ui-tab-map">World Map</span>
             </button>
-            <button data-tab="achievements" class="modal-tab-btn rpg-btn px-2.5 sm:px-3 py-1.5 text-base sm:text-lg flex items-center gap-1.5">
+            <button data-tab="achievements" class="modal-tab-btn rpg-btn px-3 sm:px-3.5 py-1.5 text-base sm:text-lg flex items-center gap-1.5">
               <span>🏆</span> <span id="ui-tab-achievements">Achievements</span>
             </button>
-            <button data-tab="pause" class="modal-tab-btn rpg-btn px-2.5 sm:px-3 py-1.5 text-base sm:text-lg flex items-center gap-1.5">
+            <button data-tab="pause" class="modal-tab-btn rpg-btn px-3 sm:px-3.5 py-1.5 text-base sm:text-lg flex items-center gap-1.5">
               <span>⚙️</span> <span id="ui-tab-pause">Settings</span>
             </button>
           </div>
 
-          <button id="btn-close-modal" class="rpg-btn px-3 py-1 text-base sm:text-lg text-amber-300 border-amber-500/60">
+          <button id="btn-close-modal" class="rpg-btn px-3.5 py-1.5 text-base sm:text-lg text-amber-300 border-amber-500/60">
             ✕ <span id="ui-btn-close-modal">Close [ESC]</span>
           </button>
         </div>
 
         <!-- Modal Dynamic Body -->
-        <div id="modal-content-area" class="flex-1 overflow-y-auto p-3 sm:p-5">
+        <div id="modal-content-area" class="flex-1 overflow-y-auto p-4 sm:p-6">
           <!-- Rendered dynamically by UI Controller -->
         </div>
       </div>
@@ -711,7 +741,7 @@
     <!-- ================================================================= -->
     <!-- TOAST NOTIFICATION BANNER                                         -->
     <!-- ================================================================= -->
-    <div id="toast-container" class="absolute top-20 left-1/2 -translate-x-1/2 z-50 flex flex-col items-center gap-2 pointer-events-none w-full max-w-md px-3"></div>
+    <div id="toast-container" class="absolute top-24 left-1/2 -translate-x-1/2 z-50 flex flex-col items-center gap-2 pointer-events-none w-full max-w-lg px-4"></div>
 
   </div>
 
@@ -750,6 +780,9 @@
         quests: "Misi",
         codex: "Kitab",
         map: "Peta",
+        hudControlsHint: "[WASD / Panah] Gerak • [E / Spasi] Interaksi • [I] Tas • [J] Misi • [M] Peta • [C] Kitab",
+        hudStepProgress: "Tahap {current}/{total}",
+        hudStepDone: "Selesai",
         touchQuest: "MISI",
         touchAct: "AKSI",
         talkTo: "Bicara dengan {name}",
@@ -903,6 +936,9 @@
         quests: "Quests",
         codex: "Codex",
         map: "Map",
+        hudControlsHint: "[WASD / Arrows] Move • [E / Space] Interact • [I] Bag • [J] Quests • [M] Map • [C] Codex",
+        hudStepProgress: "Step {current}/{total}",
+        hudStepDone: "Done",
         touchQuest: "QUEST",
         touchAct: "ACT",
         talkTo: "Talk to {name}",
@@ -4214,6 +4250,9 @@
         pageIndex: 0
       };
 
+      const bottomBar = document.getElementById("hud-bottom-bar");
+      if (bottomBar) bottomBar.classList.add("opacity-0", "pointer-events-none");
+
       const overlay = document.getElementById("dialogue-overlay");
       overlay.classList.remove("hidden");
       overlay.classList.add("flex");
@@ -4272,8 +4311,8 @@
         choicesEl.classList.remove("hidden");
         page.choices.forEach((choice, i) => {
           const btn = document.createElement("button");
-          btn.className = "rpg-btn text-left px-3.5 py-2 text-base sm:text-xl flex items-center gap-2";
-          btn.innerHTML = `<span class="text-amber-300 font-pixel-title text-xs">[${i + 1}]</span> <span>${loc(choice.label)}</span>`;
+          btn.className = "rpg-btn text-left px-4 py-2.5 text-lg sm:text-xl flex items-center gap-3 leading-snug";
+          btn.innerHTML = `<span class="text-amber-300 font-pixel-title text-xs shrink-0">[${i + 1}]</span> <span>${loc(choice.label)}</span>`;
           btn.onclick = () => {
             sound.playSelect();
             if (choice.onSelect) choice.onSelect();
@@ -4310,6 +4349,8 @@
       const overlay = document.getElementById("dialogue-overlay");
       overlay.classList.add("hidden");
       overlay.classList.remove("flex");
+      const bottomBar = document.getElementById("hud-bottom-bar");
+      if (bottomBar) bottomBar.classList.remove("opacity-0", "pointer-events-none");
       updateHUD();
     }
 
@@ -6450,6 +6491,8 @@
       document.getElementById("ui-hud-btn-quests").textContent = t("quests");
       document.getElementById("ui-hud-btn-codex").textContent = t("codex");
       document.getElementById("ui-hud-btn-map").textContent = t("map");
+      const controlsHintEl = document.getElementById("ui-hud-controls-hint");
+      if (controlsHintEl) controlsHintEl.textContent = t("hudControlsHint");
       const minimapLbl = document.getElementById("ui-hud-minimap-label");
       if (minimapLbl) minimapLbl.textContent = t("minimapLabel");
       document.getElementById("ui-touch-quest").textContent = t("touchQuest");
@@ -6550,8 +6593,22 @@
       const qCatalog = QUESTS_CATALOG.find(q => q.id === state.activeQuestId) || QUESTS_CATALOG[0];
       const qState = state.quests[qCatalog.id] || { step: 0, completed: false };
       const qTypeLabel = qCatalog.type === "MAIN QUEST" ? t("mainQuestTag") : t("sideQuestTag");
+      const totalSteps = qCatalog.steps.length || 1;
+      const currentStepNum = qState.completed ? totalSteps : Math.min(totalSteps, (qState.step || 0) + 1);
+      const stepPct = qState.completed ? 100 : Math.max(12, Math.round(((qState.step || 0) / totalSteps) * 100));
+
       document.getElementById("hud-tracker-type").textContent = `★ ${qTypeLabel}`;
       document.getElementById("hud-tracker-region").textContent = `${t("chShort")} ${qCatalog.chapter}`;
+      const trackerProgEl = document.getElementById("hud-tracker-progress");
+      if (trackerProgEl) {
+        trackerProgEl.textContent = qState.completed
+          ? t("hudStepDone")
+          : t("hudStepProgress", { current: currentStepNum, total: totalSteps });
+      }
+      const trackerBarEl = document.getElementById("hud-quest-progress-bar");
+      if (trackerBarEl) {
+        trackerBarEl.style.width = `${stepPct}%`;
+      }
       document.getElementById("hud-quest-title").textContent = loc(qCatalog.title);
       if (qState.completed) {
         document.getElementById("hud-quest-objective").textContent = t("questDoneTracker");
@@ -6975,12 +7032,12 @@
     const canvas = document.getElementById("game-canvas");
     const ctx = canvas.getContext("2d");
 
-    // Strict 16:9 Logical Resolution (640x360 with 2x integer pixel scale -> 320x180 world viewport)
-    const VIEW_W = 320;
-    const VIEW_H = 180;
-    const RENDER_SCALE = 2;
-    const CANVAS_W = VIEW_W * RENDER_SCALE; // 640
-    const CANVAS_H = VIEW_H * RENDER_SCALE; // 360
+    // Dynamic Proportional Viewport Resolution (Adapts to actual 96vw x 92vh container without stretching X/Y)
+    let VIEW_W = 384;
+    let VIEW_H = 216;
+    let RENDER_SCALE = 2;
+    let CANVAS_W = VIEW_W * RENDER_SCALE;
+    let CANVAS_H = VIEW_H * RENDER_SCALE;
     let isGameRunning = false;
 
     // Smooth Camera-Follow State
@@ -7022,9 +7079,27 @@
     }));
 
     function resizeCanvas() {
+      const container = document.getElementById("game-container");
+      const rect = container ? container.getBoundingClientRect() : { width: window.innerWidth * 0.96, height: window.innerHeight * 0.92 };
+      const cw = Math.max(320, rect.width || window.innerWidth * 0.96);
+      const ch = Math.max(200, rect.height || window.innerHeight * 0.92);
+
+      // Compute uniform pixel zoom so character & tile proportions stay 1:1 (square pixels) across any window aspect ratio
+      const targetWorldHeight = ch < 520 ? 195 : (ch < 760 ? 225 : 250);
+      const uniformPixelZoom = Math.max(1.5, ch / targetWorldHeight);
+
+      VIEW_W = Math.max(260, Math.round(cw / uniformPixelZoom));
+      VIEW_H = Math.max(170, Math.round(ch / uniformPixelZoom));
+      RENDER_SCALE = 2;
+      CANVAS_W = VIEW_W * RENDER_SCALE;
+      CANVAS_H = VIEW_H * RENDER_SCALE;
+
       canvas.width = CANVAS_W;
       canvas.height = CANVAS_H;
       ctx.imageSmoothingEnabled = false;
+      if (camera.initialized) {
+        snapCameraToPlayer();
+      }
     }
     window.addEventListener("resize", resizeCanvas);
     resizeCanvas();
@@ -7041,10 +7116,12 @@
       const reg = REGIONS[state.currentRegion] || REGIONS[1];
       const mapH = reg.map.length;
       const mapW = reg.map[0].length;
+      const worldW = mapW * 16;
+      const worldH = mapH * 16;
       const targetX = state.playerPos.x + 8 - VIEW_W / 2;
       const targetY = state.playerPos.y + 8 - VIEW_H / 2;
-      camera.x = Math.max(0, Math.min(targetX, mapW * 16 - VIEW_W));
-      camera.y = Math.max(0, Math.min(targetY, mapH * 16 - VIEW_H));
+      camera.x = worldW > VIEW_W ? Math.max(0, Math.min(targetX, worldW - VIEW_W)) : Math.round((worldW - VIEW_W) / 2);
+      camera.y = worldH > VIEW_H ? Math.max(0, Math.min(targetY, worldH - VIEW_H)) : Math.round((worldH - VIEW_H) / 2);
       camera.initialized = true;
     }
 
@@ -7515,8 +7592,12 @@
       }
 
       // Smooth Camera-Follow Update
-      const targetCamX = Math.max(0, Math.min(state.playerPos.x + 8 - VIEW_W / 2, worldW - VIEW_W));
-      const targetCamY = Math.max(0, Math.min(state.playerPos.y + 8 - VIEW_H / 2, worldH - VIEW_H));
+      const targetCamX = worldW > VIEW_W
+        ? Math.max(0, Math.min(state.playerPos.x + 8 - VIEW_W / 2, worldW - VIEW_W))
+        : Math.round((worldW - VIEW_W) / 2);
+      const targetCamY = worldH > VIEW_H
+        ? Math.max(0, Math.min(state.playerPos.y + 8 - VIEW_H / 2, worldH - VIEW_H))
+        : Math.round((worldH - VIEW_H) / 2);
       if (!camera.initialized) {
         camera.x = targetCamX;
         camera.y = targetCamY;
@@ -7569,12 +7650,18 @@
       const reg = REGIONS[state.currentRegion] || REGIONS[1];
       const mapH = reg.map.length;
       const mapW = reg.map[0].length;
+      const worldW = mapW * 16;
+      const worldH = mapH * 16;
       const nowMs = performance.now();
 
-      // Smooth Camera Coordinates clamped to map bounds & rounded to integer pixels to prevent tile shimmer
+      // Smooth Camera Coordinates clamped to map bounds (or centered if viewport > map)
       if (!camera.initialized) snapCameraToPlayer();
-      const camX = Math.round(Math.max(0, Math.min(camera.x, mapW * 16 - VIEW_W)));
-      const camY = Math.round(Math.max(0, Math.min(camera.y, mapH * 16 - VIEW_H)));
+      const camX = worldW > VIEW_W
+        ? Math.round(Math.max(0, Math.min(camera.x, worldW - VIEW_W)))
+        : Math.round((worldW - VIEW_W) / 2);
+      const camY = worldH > VIEW_H
+        ? Math.round(Math.max(0, Math.min(camera.y, worldH - VIEW_H)))
+        : Math.round((worldH - VIEW_H) / 2);
 
       // Visible Tile Bounds for Frustum Culling on Expanded 48x36 Maps
       const minTx = Math.max(0, Math.floor(camX / 16) - 1);
