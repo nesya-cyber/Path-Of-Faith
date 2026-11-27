@@ -246,6 +246,66 @@
       color: #3cd070;
       border-left: 3px solid #3cd070;
     }
+
+    /* Compact Right-Side Vertical Toolbar & Hover Tooltips */
+    .vertical-toolbar-btn {
+      position: relative;
+      width: 44px;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(180deg, rgba(44, 55, 84, 0.94) 0%, rgba(22, 28, 44, 0.96) 100%);
+      border: 2px solid #8fa3cf;
+      border-radius: 6px;
+      color: #f6f2e9;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.2),
+        0 3px 0 #090c14,
+        0 6px 14px rgba(0, 0, 0, 0.65);
+      transition: transform 0.1s ease, border-color 0.14s ease, background 0.14s ease, box-shadow 0.14s ease;
+      cursor: pointer;
+    }
+
+    .vertical-toolbar-btn:hover,
+    .vertical-toolbar-btn.active-tool {
+      background: linear-gradient(180deg, rgba(72, 88, 130, 0.98) 0%, rgba(37, 46, 71, 0.98) 100%);
+      border-color: #f7ce68;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 240, 180, 0.4),
+        0 3px 0 #090c14,
+        0 0 12px rgba(247, 206, 104, 0.35);
+      transform: translateX(-2px);
+    }
+
+    .vertical-toolbar-btn:active {
+      transform: translateY(1px);
+    }
+
+    .toolbar-tooltip {
+      position: absolute;
+      right: calc(100% + 10px);
+      top: 50%;
+      transform: translateY(-50%) translateX(4px);
+      background: linear-gradient(180deg, #1d2538 0%, #101522 100%);
+      border: 2px solid #f7ce68;
+      color: #fef3c7;
+      padding: 3px 10px;
+      border-radius: 4px;
+      font-size: 16px;
+      line-height: 1.1;
+      white-space: nowrap;
+      pointer-events: none;
+      opacity: 0;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.85);
+      transition: opacity 0.14s ease, transform 0.14s ease;
+      z-index: 40;
+    }
+
+    .vertical-toolbar-btn:hover .toolbar-tooltip {
+      opacity: 1;
+      transform: translateY(-50%) translateX(0);
+    }
   </style>
 </head>
 <body class="relative w-screen h-screen overflow-hidden flex items-center justify-center bg-[#05070c]">
@@ -335,7 +395,7 @@
               <span>🗺</span> <span id="ui-btn-chapter-select">Chapter Select</span>
             </button>
             <button id="btn-title-guide" class="rpg-btn py-2 px-3 text-base sm:text-lg flex items-center justify-center gap-1.5">
-              <span>📖</span> <span id="ui-btn-controls-guide">Controls & Guide</span>
+              <span>📖</span> <span id="ui-btn-controls-guide">Settings & Info</span>
             </button>
           </div>
         </div>
@@ -343,13 +403,13 @@
 
       <!-- Footer Info -->
       <div class="w-full max-w-6xl flex flex-col sm:flex-row items-center justify-between text-slate-400 text-sm sm:text-base gap-1 px-2">
-        <span id="ui-title-footer-controls">Controls: [WASD / Arrows] Move • [E / Space] Interact • [J] Journal • [C] Codex • [M] World Map</span>
+        <span id="ui-title-footer-controls">A Journey of Knowledge, Wisdom, and Faith across Five Realms</span>
         <span id="ui-title-footer-tech">100% Genuine Pixel Art • Web Audio Chiptune Synth</span>
       </div>
     </div>
 
     <!-- ================================================================= -->
-    <!-- IN-GAME HUD (Spacious 4-Corner Layout — No Overlapping Panels)    -->
+    <!-- IN-GAME HUD (Clean Minimal HUD + Right-Side Vertical Toolbar)     -->
     <!-- ================================================================= -->
     <div id="hud-layer" class="absolute inset-0 z-20 pointer-events-none hidden flex-col justify-between p-3 sm:p-5 lg:p-6">
       <!-- TOP HUD ROW: Top-Left Player Status | Top-Center Location | Top-Right Quest & Minimap -->
@@ -434,7 +494,7 @@
           </div>
 
           <!-- Live Pixel-Art Minimap Widget -->
-          <div id="hud-minimap-box" class="rpg-window p-2 hidden xl:flex flex-col items-center cursor-pointer hover:border-amber-300 transition shrink-0 shadow-xl" title="Open World & Regional Map [M]">
+          <div id="hud-minimap-box" class="rpg-window p-2 hidden xl:flex flex-col items-center cursor-pointer hover:border-amber-300 transition shrink-0 shadow-xl">
             <div class="w-full flex items-center justify-between text-xs text-amber-300 px-0.5 mb-1">
               <span id="ui-hud-minimap-label" class="font-bold">MINIMAP</span>
               <span id="hud-coords-text" class="text-cyan-300">12,14</span>
@@ -446,51 +506,107 @@
         </div>
       </div>
 
-      <!-- BOTTOM HUD ROW: Bottom-Left Control Hints | Bottom-Center Interaction Prompt | Bottom-Right Shortcuts -->
+      <!-- RIGHT-SIDE VERTICAL HUD SHORTCUT TOOLBAR -->
+      <div id="hud-vertical-toolbar" class=" absolute right-3 sm:right-5 top-1/2 -translate-y-1/2 z-20 pointer-events-auto">
+        <div class="rpg-window p-2 flex flex-col items-center gap-2.5 shadow-2xl bg-[#101524]/90 border-2 border-amber-400/80">
+          <!-- 1. Inventory / Bag -->
+          <button data-menu="inventory" class="hud-menu-btn vertical-toolbar-btn" aria-label="Inventory">
+            <svg class="w-6 h-6" viewBox="0 0 16 16" fill="none" shape-rendering="crispEdges">
+              <rect x="5" y="2" width="6" height="2" fill="#f7ce68"/>
+              <rect x="3" y="4" width="10" height="10" fill="#b45309"/>
+              <rect x="4" y="5" width="8" height="8" fill="#d97706"/>
+              <rect x="3" y="7" width="10" height="2" fill="#78350f"/>
+              <rect x="7" y="7" width="2" height="3" fill="#fef08a"/>
+            </svg>
+            <span id="ui-hud-btn-bag" class="toolbar-tooltip">Inventory</span>
+          </button>
+
+          <!-- 2. Quest Journal -->
+          <button data-menu="journal" class="hud-menu-btn vertical-toolbar-btn" aria-label="Quest Journal">
+            <svg class="w-6 h-6" viewBox="0 0 16 16" fill="none" shape-rendering="crispEdges">
+              <rect x="3" y="2" width="10" height="12" fill="#f59e0b"/>
+              <rect x="4" y="3" width="8" height="10" fill="#fef3c7"/>
+              <rect x="5" y="5" width="6" height="1" fill="#92400e"/>
+              <rect x="5" y="7" width="6" height="1" fill="#92400e"/>
+              <rect x="5" y="9" width="4" height="1" fill="#92400e"/>
+              <rect x="2" y="4" width="2" height="2" fill="#b45309"/>
+              <rect x="2" y="10" width="2" height="2" fill="#b45309"/>
+            </svg>
+            <span id="ui-hud-btn-quests" class="toolbar-tooltip">Quest Journal</span>
+          </button>
+
+          <!-- 3. World Map -->
+          <button data-menu="map" class="hud-menu-btn vertical-toolbar-btn" aria-label="World Map">
+            <svg class="w-6 h-6" viewBox="0 0 16 16" fill="none" shape-rendering="crispEdges">
+              <rect x="2" y="3" width="12" height="10" fill="#d97706"/>
+              <rect x="3" y="4" width="10" height="8" fill="#fde68a"/>
+              <rect x="4" y="5" width="4" height="3" fill="#34d399"/>
+              <rect x="8" y="7" width="4" height="4" fill="#38bdf8"/>
+              <rect x="6" y="6" width="2" height="2" fill="#ef4444"/>
+            </svg>
+            <span id="ui-hud-btn-map" class="toolbar-tooltip">World Map</span>
+          </button>
+
+          <!-- 4. Codex / Book of Wisdom -->
+          <button data-menu="codex" class="hud-menu-btn vertical-toolbar-btn" aria-label="Codex">
+            <svg class="w-6 h-6" viewBox="0 0 16 16" fill="none" shape-rendering="crispEdges">
+              <rect x="2" y="3" width="12" height="10" fill="#f7ce68"/>
+              <rect x="3" y="4" width="4" height="8" fill="#1e40af"/>
+              <rect x="9" y="4" width="4" height="8" fill="#1d4ed8"/>
+              <rect x="7" y="4" width="2" height="8" fill="#93c5fd"/>
+              <rect x="4" y="6" width="2" height="2" fill="#fef08a"/>
+              <rect x="10" y="6" width="2" height="2" fill="#fef08a"/>
+            </svg>
+            <span id="ui-hud-btn-codex" class="toolbar-tooltip">Codex</span>
+          </button>
+
+          <!-- 5. Achievements -->
+          <button data-menu="achievements" class="hud-menu-btn vertical-toolbar-btn" aria-label="Achievements">
+            <svg class="w-6 h-6" viewBox="0 0 16 16" fill="none" shape-rendering="crispEdges">
+              <rect x="4" y="2" width="8" height="6" fill="#facc15"/>
+              <rect x="3" y="3" width="1" height="3" fill="#eab308"/>
+              <rect x="12" y="3" width="1" height="3" fill="#eab308"/>
+              <rect x="6" y="8" width="4" height="2" fill="#ca8a04"/>
+              <rect x="7" y="10" width="2" height="2" fill="#eab308"/>
+              <rect x="5" y="12" width="6" height="2" fill="#78350f"/>
+            </svg>
+            <span id="ui-hud-btn-ach" class="toolbar-tooltip">Achievements</span>
+          </button>
+
+          <div class="w-7 h-[1px] bg-slate-600/80 my-0.5"></div>
+
+          <!-- 6. Audio Toggle -->
+          <button id="btn-hud-mute" class="vertical-toolbar-btn text-lg" aria-label="Audio">
+            <span id="hud-mute-icon">🔊</span>
+            <span id="ui-hud-btn-audio" class="toolbar-tooltip">Audio</span>
+          </button>
+
+          <!-- 7. Settings -->
+          <button data-menu="pause" class="hud-menu-btn vertical-toolbar-btn" aria-label="Settings">
+            <svg class="w-6 h-6" viewBox="0 0 16 16" fill="none" shape-rendering="crispEdges">
+              <rect x="7" y="2" width="2" height="2" fill="#94a3b8"/>
+              <rect x="7" y="12" width="2" height="2" fill="#94a3b8"/>
+              <rect x="2" y="7" width="2" height="2" fill="#94a3b8"/>
+              <rect x="12" y="7" width="2" height="2" fill="#94a3b8"/>
+              <rect x="4" y="4" width="8" height="8" fill="#cbd5e1"/>
+              <rect x="6" y="6" width="4" height="4" fill="#1e293b"/>
+            </svg>
+            <span id="ui-hud-btn-settings" class="toolbar-tooltip">Settings</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- BOTTOM HUD ROW: Contextual Interaction Indicator & Mobile Touch D-Pad -->
       <div id="hud-bottom-bar" class="w-full flex flex-col gap-2">
-        <!-- Context Interaction Prompt (Centered cleanly above bottom bar) -->
+        <!-- Context Interaction Prompt (Clean Contextual Badge — No Keyboard Clutter) -->
         <div class="w-full flex flex-col items-center pointer-events-none mb-1">
-          <div id="interaction-prompt" class="hidden animate-prompt rpg-window px-5 py-2 text-lg sm:text-xl text-amber-200 border-2 border-amber-400 shadow-2xl flex items-center gap-2.5">
-            <span class="bg-amber-400 text-slate-950 font-pixel-title text-xs px-2 py-1 rounded">E</span>
-            <span id="interaction-prompt-text">Talk to Master Al-Farisi</span>
+          <div id="interaction-prompt" class="hidden animate-prompt rpg-window px-4 py-1.5 text-lg sm:text-xl text-amber-200 border-2 border-amber-400 shadow-2xl flex items-center gap-2">
+            <span class="text-amber-400 text-sm">✦</span>
+            <span id="interaction-prompt-text">Master Al-Farisi</span>
           </div>
         </div>
 
-        <!-- Desktop Bottom Corner Panels: Left Control Hints & Right Menu Shortcuts -->
-        <div class="w-full hidden md:flex items-end justify-between gap-4">
-          <!-- BOTTOM LEFT: Control Hints & Status Pill -->
-          <div class="rpg-window px-3.5 py-2 pointer-events-auto flex items-center gap-3 text-sm lg:text-base text-slate-200 shadow-lg">
-            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
-            <span id="ui-hud-controls-hint">[WASD / Arrows] Move • [E / Space] Interact • [I/J/C/M] Menus</span>
-          </div>
-
-          <!-- BOTTOM RIGHT: Spacious RPG Menu Shortcut Bar -->
-          <div class="rpg-window p-2 flex items-center gap-2 pointer-events-auto shadow-xl">
-            <button data-menu="inventory" class="hud-menu-btn rpg-btn px-3 py-1.5 text-base lg:text-lg flex items-center gap-1.5">
-              <span>🎒</span><span id="ui-hud-btn-bag">Bag</span><span class="text-amber-300 text-xs font-bold">[I]</span>
-            </button>
-            <button data-menu="journal" class="hud-menu-btn rpg-btn px-3 py-1.5 text-base lg:text-lg flex items-center gap-1.5">
-              <span>📓</span><span id="ui-hud-btn-quests">Quests</span><span class="text-amber-300 text-xs font-bold">[J]</span>
-            </button>
-            <button data-menu="codex" class="hud-menu-btn rpg-btn px-3 py-1.5 text-base lg:text-lg flex items-center gap-1.5">
-              <span>📖</span><span id="ui-hud-btn-codex">Codex</span><span class="text-amber-300 text-xs font-bold">[C]</span>
-            </button>
-            <button data-menu="map" class="hud-menu-btn rpg-btn px-3 py-1.5 text-base lg:text-lg flex items-center gap-1.5">
-              <span>🗺</span><span id="ui-hud-btn-map">Map</span><span class="text-amber-300 text-xs font-bold">[M]</span>
-            </button>
-            <button data-menu="achievements" class="hud-menu-btn rpg-btn px-3 py-1.5 text-base lg:text-lg flex items-center gap-1" title="Achievements [U]">
-              <span>🏆</span>
-            </button>
-            <button id="btn-hud-mute" class="rpg-btn px-3 py-1.5 text-base lg:text-lg" title="Mute / Unmute Audio">
-              🔊
-            </button>
-            <button data-menu="pause" class="hud-menu-btn rpg-btn px-3 py-1.5 text-base lg:text-lg" title="Settings & System [ESC]">
-              ⚙️
-            </button>
-          </div>
-        </div>
-
-        <!-- Mobile / Tablet Touch Controls & Quick Bar -->
+        <!-- Mobile / Tablet Touch Controls -->
         <div id="touch-controls" class="w-full flex flex-col gap-2 pointer-events-none md:hidden pb-1 px-1">
           <div class="w-full flex items-end justify-between">
             <!-- D-Pad -->
@@ -501,21 +617,15 @@
               <button data-dir="down" class="touch-dpad absolute bottom-0 left-12 w-12 h-12 rpg-btn flex items-center justify-center text-xl">▼</button>
             </div>
 
-            <!-- Mobile Action & Menu Buttons -->
-            <div class="flex flex-col items-end gap-2 pointer-events-auto opacity-95">
-              <div class="rpg-window p-1.5 flex items-center gap-1.5">
-                <button data-menu="inventory" class="hud-menu-btn rpg-btn px-2.5 py-1 text-sm">🎒</button>
-                <button data-menu="codex" class="hud-menu-btn rpg-btn px-2.5 py-1 text-sm">📖</button>
-                <button data-menu="map" class="hud-menu-btn rpg-btn px-2.5 py-1 text-sm">🗺</button>
-                <button data-menu="pause" class="hud-menu-btn rpg-btn px-2.5 py-1 text-sm">⚙️</button>
-              </div>
+            <!-- Mobile Action Button -->
+            <div class="flex flex-col items-end gap-2 pointer-events-auto opacity-95 pr-14">
               <div class="flex items-center gap-3 pb-1">
                 <button id="touch-btn-journal" class="w-12 h-12 rounded-full rpg-btn flex flex-col items-center justify-center text-xs">
                   <span class="text-base">📓</span>
                   <span id="ui-touch-quest">QUEST</span>
                 </button>
                 <button id="touch-btn-interact" class="w-16 h-16 rounded-full rpg-btn rpg-btn-gold flex flex-col items-center justify-center font-pixel-title text-xs">
-                  <span class="text-lg">E</span>
+                  <span class="text-lg">✦</span>
                   <span id="ui-touch-act" class="text-[9px]">ACT</span>
                 </button>
               </div>
@@ -545,7 +655,7 @@
                   Chief Astronomer
                 </span>
               </div>
-              <span id="ui-dialogue-continue" class="text-xs sm:text-sm px-2.5 py-0.5 rounded bg-amber-500/15 text-amber-200 border border-amber-400/40 animate-pulse">[E / Space] Continue</span>
+              <span id="ui-dialogue-continue" class="text-xs sm:text-sm px-2.5 py-0.5 rounded bg-amber-500/15 text-amber-200 border border-amber-400/40 animate-pulse">▼</span>
             </div>
 
             <div id="dialogue-text" class="text-xl sm:text-2xl text-slate-100 leading-relaxed min-h-[4rem] sm:min-h-[4.6rem] break-words pr-1">
@@ -769,26 +879,28 @@
         newGame: "MULAI PETUALANGAN",
         continueGame: "LANJUTKAN PERJALANAN",
         chapterSelect: "Pilih Bab",
-        controlsGuide: "Panduan & Kontrol",
-        footerControls: "Kontrol: [WASD / Panah] Gerak • [E / Spasi] Interaksi • [J] Jurnal • [C] Ensiklopedia • [M] Peta Dunia",
+        controlsGuide: "Pengaturan & Info",
+        footerControls: "Perjalanan Ilmu, Hikmah, dan Akhlak Mulia di Lima Wilayah Ardhana",
         footerTech: "100% Seni Piksel Murni • Audio Chiptune Web Synth",
 
         // HUD
         knowledgeExp: "EXP PENGETAHUAN",
         wisdomScore: "Poin Hikmah:",
-        bag: "Tas",
-        quests: "Misi",
-        codex: "Kitab",
-        map: "Peta",
-        hudControlsHint: "[WASD / Panah] Gerak • [E / Spasi] Interaksi • [I] Tas • [J] Misi • [M] Peta • [C] Kitab",
+        bag: "Inventaris",
+        quests: "Jurnal Misi",
+        codex: "Kitab Hikmah",
+        map: "Peta Dunia",
+        achievementsTooltip: "Pencapaian",
+        audioTooltip: "Suara",
+        settingsTooltip: "Pengaturan",
         hudStepProgress: "Tahap {current}/{total}",
         hudStepDone: "Selesai",
         touchQuest: "MISI",
         touchAct: "AKSI",
-        talkTo: "Bicara dengan {name}",
-        inspectObj: "Periksa {name}",
-        dialogueContinue: "[E / Spasi] Lanjutkan",
-        questDoneTracker: "✓ Selesai! Tekan [M] untuk menjelajahi wilayah berikutnya.",
+        talkTo: "{name}",
+        inspectObj: "{name}",
+        dialogueContinue: "▼ Lanjutkan",
+        questDoneTracker: "✓ Selesai! Buka Peta Dunia untuk menjelajahi wilayah berikutnya.",
         ranks: ["Pencari Ilmu", "Santri Penjelajah", "Pencatat Hikmah", "Cendekiawan Ardhana", "Ahli Hikmah Nusantara"],
 
         // Modal Tabs
@@ -798,9 +910,7 @@
         tabMap: "Peta Dunia",
         tabAchievements: "Pencapaian",
         tabSettings: "Pengaturan",
-        closeModal: "Tutup [ESC]",
-
-        // Inventory Modal
+        closeModal: "Tutup",
         invTitle: "TAS PENGEMBARA",
         invSubtitle: "Relik, Gulungan Bab, dan Barang Misi yang dikumpulkan di seluruh Ardhana.",
         invCount: "{count} Barang",
@@ -925,26 +1035,28 @@
         newGame: "NEW JOURNEY",
         continueGame: "CONTINUE SAVED JOURNEY",
         chapterSelect: "Chapter Select",
-        controlsGuide: "Controls & Guide",
-        footerControls: "Controls: [WASD / Arrows] Move • [E / Space] Interact • [J] Journal • [C] Codex • [M] World Map",
+        controlsGuide: "Settings & Info",
+        footerControls: "A Journey of Knowledge, Wisdom, and Faith across Five Realms",
         footerTech: "100% Genuine Pixel Art • Web Audio Chiptune Synth",
 
         // HUD
         knowledgeExp: "KNOWLEDGE EXP",
         wisdomScore: "Wisdom Score:",
-        bag: "Bag",
-        quests: "Quests",
-        codex: "Codex",
-        map: "Map",
-        hudControlsHint: "[WASD / Arrows] Move • [E / Space] Interact • [I] Bag • [J] Quests • [M] Map • [C] Codex",
+        bag: "Inventory",
+        quests: "Quest Journal",
+        codex: "Book of Wisdom",
+        map: "World Map",
+        achievementsTooltip: "Achievements",
+        audioTooltip: "Audio",
+        settingsTooltip: "Settings",
         hudStepProgress: "Step {current}/{total}",
         hudStepDone: "Done",
         touchQuest: "QUEST",
         touchAct: "ACT",
-        talkTo: "Talk to {name}",
-        inspectObj: "Inspect {name}",
-        dialogueContinue: "[E / Space] Continue",
-        questDoneTracker: "✓ Completed! Press [M] to explore next region.",
+        talkTo: "{name}",
+        inspectObj: "{name}",
+        dialogueContinue: "▼ Continue",
+        questDoneTracker: "✓ Completed! Open the World Map to explore the next region.",
         ranks: ["Seeker", "Apprentice", "Chronicler", "Sage of Ardhana", "Master of Wisdom"],
 
         // Modal Tabs
@@ -954,9 +1066,7 @@
         tabMap: "World Map",
         tabAchievements: "Achievements",
         tabSettings: "Settings",
-        closeModal: "Close [ESC]",
-
-        // Inventory Modal
+        closeModal: "Close",
         invTitle: "TRAVELER'S SATCHEL",
         invSubtitle: "Relics, Chapter Scrolls, and Quest Items gathered across Ardhana.",
         invCount: "{count} Items",
@@ -2365,24 +2475,71 @@
         return `<span>${fallbackEmoji}</span>`;
       }
 
-      // Generate a detailed 16x16 Character Sprite with distinct silhouette, shading, & walk/idle animation
+      // Generate a detailed 16x16 Character Sprite with distinct silhouette, archetype outfit, accessories & walk/idle animation
       getCharacterSprite(paletteKey, dir = "down", frame = 0) {
         const cacheKey = `${paletteKey}_${dir}_${frame}`;
         if (this.charSprites[cacheKey]) return this.charSprites[cacheKey];
 
-        const palettes = {
-          emerald: { H: "#231710", S: "#f5c69c", D: "#d49e72", E: "#111622", C: "#156e3f", L: "#32b868", W: "#e2f5ea", B: "#3d2614", G: "#f7ce68" },
-          royal:   { H: "#231710", S: "#f5c69c", D: "#d49e72", E: "#111622", C: "#1d478a", L: "#3f7ae0", W: "#e6effc", B: "#3d2614", G: "#f7ce68" },
-          crimson: { H: "#231710", S: "#f5c69c", D: "#d49e72", E: "#111622", C: "#871f33", L: "#d63e58", W: "#fce8ec", B: "#3d2614", G: "#f7ce68" },
-          amber:   { H: "#231710", S: "#f5c69c", D: "#d49e72", E: "#111622", C: "#9c5e11", L: "#e89a2c", W: "#fff6db", B: "#3d2614", G: "#fff0a8" },
-          scholar: { H: "#e2e8f0", S: "#eab88d", D: "#c7946b", E: "#111622", C: "#1e3a6e", L: "#3b66b0", W: "#f8f4e6", B: "#362212", G: "#f7ce68" },
-          merchant:{ H: "#5c2d16", S: "#e6b385", D: "#c28e61", E: "#111622", C: "#7c3aed", L: "#d97706", W: "#fef3c7", B: "#29180d", G: "#f7ce68" },
-          youth:   { H: "#171624", S: "#f2c299", D: "#cfa078", E: "#111622", C: "#0e7490", L: "#38bdf8", W: "#e0f2fe", B: "#332215", G: "#f7ce68" },
-          elder:   { H: "#cbd5e1", S: "#e0b084", D: "#bd8d64", E: "#111622", C: "#115e59", L: "#2dd4bf", W: "#f0fdf4", B: "#362417", G: "#f7ce68" },
-          guard:   { H: "#334155", S: "#e8b88e", D: "#c4956c", E: "#111622", C: "#475569", L: "#94a3b8", W: "#f1f5f9", B: "#1e1b18", G: "#f7ce68" }
+        // 1. DISTINCTIVE PROTAGONIST ARCHETYPES (Adventurer Hair + Golden Circlet + Layered Cloak + Expedition Backpack & Scroll Tube)
+        const playerCloaks = {
+          player_emerald: { H: "#261710", S: "#f5c69c", D: "#d49e72", E: "#0f172a", C: "#156e3f", L: "#34d399", W: "#ecfdf5", B: "#3d2614", G: "#facc15", P: "#854d0e", R: "#fef08a" },
+          player_royal:   { H: "#261710", S: "#f5c69c", D: "#d49e72", E: "#0f172a", C: "#1e40af", L: "#60a5fa", W: "#eff6ff", B: "#3d2614", G: "#facc15", P: "#854d0e", R: "#fef08a" },
+          player_crimson: { H: "#261710", S: "#f5c69c", D: "#d49e72", E: "#0f172a", C: "#9f1239", L: "#fb7185", W: "#fff1f2", B: "#3d2614", G: "#facc15", P: "#854d0e", R: "#fef08a" },
+          player_amber:   { H: "#261710", S: "#f5c69c", D: "#d49e72", E: "#0f172a", C: "#b45309", L: "#fbbf24", W: "#fffbeb", B: "#3d2614", G: "#fef08a", P: "#713f12", R: "#ffffff" },
+          emerald:        { H: "#261710", S: "#f5c69c", D: "#d49e72", E: "#0f172a", C: "#156e3f", L: "#34d399", W: "#ecfdf5", B: "#3d2614", G: "#facc15", P: "#854d0e", R: "#fef08a" },
+          royal:          { H: "#261710", S: "#f5c69c", D: "#d49e72", E: "#0f172a", C: "#1e40af", L: "#60a5fa", W: "#eff6ff", B: "#3d2614", G: "#facc15", P: "#854d0e", R: "#fef08a" },
+          crimson:        { H: "#261710", S: "#f5c69c", D: "#d49e72", E: "#0f172a", C: "#9f1239", L: "#fb7185", W: "#fff1f2", B: "#3d2614", G: "#facc15", P: "#854d0e", R: "#fef08a" },
+          amber:          { H: "#261710", S: "#f5c69c", D: "#d49e72", E: "#0f172a", C: "#b45309", L: "#fbbf24", W: "#fffbeb", B: "#3d2614", G: "#fef08a", P: "#713f12", R: "#ffffff" }
         };
 
-        const pal = palettes[paletteKey] || palettes.emerald;
+        // 2. UNIQUE NAMED STORY NPC & AMBIENT ARCHETYPE DEFINITIONS
+        // styles: "protagonist", "turban_beard", "hijab_robe", "youth_vest", "elder_shawl", "merchant_kaftan", "warden_armor", "khatib_bisht", "scholar_cap", "farmer_hat", "villager_tunic", "artisan_apron"
+        const npcArchetypes = {
+          // Main Story Named Characters (Each 100% visually unique)
+          npc_alfarisi: { style: "turban_beard", H: "#f8fafc", T: "#1e3a8a", G: "#facc15", S: "#eab88d", D: "#c7946b", E: "#0f172a", C: "#172554", L: "#3b82f6", W: "#fef3c7", B: "#362212" },
+          npc_tariq:    { style: "youth_vest",   H: "#1c1917", T: "#22c55e", G: "#86efac", S: "#f2c299", D: "#cfa078", E: "#0f172a", C: "#15803d", L: "#a16207", W: "#dcfce7", B: "#422006" },
+          npc_zahra:    { style: "hijab_robe",   H: "#065f46", T: "#10b981", G: "#fde047", S: "#f5c69c", D: "#d49e72", E: "#0f172a", C: "#047857", L: "#fef3c7", W: "#d1fae5", B: "#3f2e21" },
+          npc_aminah:   { style: "elder_shawl",  H: "#0f766e", T: "#5eead4", G: "#f59e0b", S: "#e0b084", D: "#bd8d64", E: "#0f172a", C: "#115e59", L: "#f3e8ff", W: "#ccfbf1", B: "#362417" },
+          npc_halim:    { style: "merchant_kaftan", H: "#3b0764", T: "#d97706", G: "#ef4444", S: "#e6b385", D: "#c28e61", E: "#0f172a", C: "#6b21a8", L: "#f59e0b", W: "#fef3c7", B: "#29180d" },
+          npc_zayd:     { style: "warden_armor", H: "#334155", T: "#94a3b8", G: "#facc15", S: "#e8b88e", D: "#c4956c", E: "#0f172a", C: "#1e293b", L: "#64748b", W: "#e2e8f0", B: "#0f172a" },
+          npc_farhan:   { style: "youth_vest",   H: "#0f172a", T: "#06b6d4", G: "#38bdf8", S: "#f2c299", D: "#cfa078", E: "#0f172a", C: "#0e7490", L: "#1e293b", W: "#cffafe", B: "#332215" },
+          npc_salman:   { style: "khatib_bisht", H: "#475569", T: "#f8fafc", G: "#eab308", S: "#eab88d", D: "#c7946b", E: "#0f172a", C: "#0f766e", L: "#fef9c3", W: "#ffffff", B: "#451a03" },
+          npc_nabila:   { style: "hijab_robe",   H: "#92400e", T: "#f59e0b", G: "#fef08a", S: "#f5c69c", D: "#d49e72", E: "#0f172a", C: "#78350f", L: "#fde68a", W: "#fef3c7", B: "#3d2314" },
+
+          // Secondary Named Sub-District Characters
+          npc_idris:    { style: "scholar_cap",  H: "#1e293b", T: "#2563eb", G: "#93c5fd", S: "#eab88d", D: "#c7946b", E: "#0f172a", C: "#1e3a8a", L: "#60a5fa", W: "#dbeafe", B: "#312e81" },
+          npc_hasan:    { style: "scholar_cap",  H: "#451a03", T: "#b45309", G: "#fde047", S: "#e6b385", D: "#c28e61", E: "#0f172a", C: "#78350f", L: "#d97706", W: "#fef3c7", B: "#29180d" },
+          npc_khadijah: { style: "farmer_hat",   H: "#78350f", T: "#eab308", G: "#16a34a", S: "#e6b385", D: "#c28e61", E: "#0f172a", C: "#15803d", L: "#86efac", W: "#fef9c3", B: "#3f2e21" },
+          npc_yusuf:    { style: "merchant_kaftan", H: "#7c2d12", T: "#ea580c", G: "#fde047", S: "#e6b385", D: "#c28e61", E: "#0f172a", C: "#9a3412", L: "#fdba74", W: "#ffedd5", B: "#29180d" },
+          npc_malik:    { style: "youth_vest",   H: "#312e81", T: "#6366f1", G: "#a5b4fc", S: "#f2c299", D: "#cfa078", E: "#0f172a", C: "#3730a3", L: "#818cf8", W: "#e0e7ff", B: "#1e1b4b" },
+          npc_tabib:    { style: "turban_beard", H: "#cbd5e1", T: "#065f46", G: "#6ee7b7", S: "#e0b084", D: "#bd8d64", E: "#0f172a", C: "#064e3b", L: "#34d399", W: "#ecfdf5", B: "#362212" },
+          npc_fatimah:  { style: "hijab_robe",   H: "#0f766e", T: "#2dd4bf", G: "#fef08a", S: "#f5c69c", D: "#d49e72", E: "#0f172a", C: "#134e4a", L: "#99f6e4", W: "#f0fdfa", B: "#27272a" },
+          npc_ammar:    { style: "scholar_cap",  H: "#1e1b4b", T: "#7c3aed", G: "#ddd6fe", S: "#eab88d", D: "#c7946b", E: "#0f172a", C: "#4c1d95", L: "#a78bfa", W: "#f3e8ff", B: "#2e1065" },
+          npc_mansur:   { style: "khatib_bisht", H: "#d1d5db", T: "#92400e", G: "#facc15", S: "#e0b084", D: "#bd8d64", E: "#0f172a", C: "#451a03", L: "#d97706", W: "#fef3c7", B: "#29180d" },
+          npc_raihan:   { style: "scholar_cap",  H: "#171717", T: "#0284c7", G: "#bae6fd", S: "#f2c299", D: "#cfa078", E: "#0f172a", C: "#0369a1", L: "#38bdf8", W: "#e0f2fe", B: "#332215" },
+
+          // Legacy fallback palette names mapped to distinct archetypes
+          scholar:  { style: "turban_beard", H: "#e2e8f0", T: "#1e3a6e", G: "#f7ce68", S: "#eab88d", D: "#c7946b", E: "#111622", C: "#1e3a6e", L: "#3b66b0", W: "#f8f4e6", B: "#362212" },
+          merchant: { style: "merchant_kaftan", H: "#5c2d16", T: "#d97706", G: "#f7ce68", S: "#e6b385", D: "#c28e61", E: "#111622", C: "#7c3aed", L: "#d97706", W: "#fef3c7", B: "#29180d" },
+          youth:    { style: "youth_vest",   H: "#171624", T: "#38bdf8", G: "#f7ce68", S: "#f2c299", D: "#cfa078", E: "#111622", C: "#0e7490", L: "#38bdf8", W: "#e0f2fe", B: "#332215" },
+          elder:    { style: "elder_shawl",  H: "#0f766e", T: "#2dd4bf", G: "#f7ce68", S: "#e0b084", D: "#bd8d64", E: "#111622", C: "#115e59", L: "#2dd4bf", W: "#f0fdf4", B: "#362417" },
+          guard:    { style: "warden_armor", H: "#334155", T: "#94a3b8", G: "#f7ce68", S: "#e8b88e", D: "#c4956c", E: "#111622", C: "#475569", L: "#94a3b8", W: "#f1f5f9", B: "#1e1b18" },
+
+          // 12 Diverse Ambient NPC Archetypes
+          amb_scholar_m:  { style: "scholar_cap",     H: "#334155", T: "#1d4ed8", G: "#93c5fd", S: "#eab88d", D: "#c7946b", E: "#0f172a", C: "#1e3a8a", L: "#cbd5e1", W: "#f8fafc", B: "#332215" },
+          amb_scholar_f:  { style: "hijab_robe",      H: "#1e3a8a", T: "#3b82f6", G: "#bfdbfe", S: "#f5c69c", D: "#d49e72", E: "#0f172a", C: "#1d4ed8", L: "#e0f2fe", W: "#eff6ff", B: "#332215" },
+          amb_student_m:  { style: "villager_tunic",  H: "#27272a", T: "#0d9488", G: "#5eead4", S: "#f2c299", D: "#cfa078", E: "#0f172a", C: "#0f766e", L: "#99f6e4", W: "#f0fdfa", B: "#3f2e21" },
+          amb_student_f:  { style: "hijab_robe",      H: "#701a75", T: "#c026d3", G: "#f5d0fe", S: "#f5c69c", D: "#d49e72", E: "#0f172a", C: "#86198f", L: "#fae8ff", W: "#fdf4ff", B: "#3f2e21" },
+          amb_villager_m: { style: "villager_tunic",  H: "#451a03", T: "#b45309", G: "#fcd34d", S: "#e6b385", D: "#c28e61", E: "#0f172a", C: "#92400e", L: "#fde68a", W: "#fffbeb", B: "#29180d" },
+          amb_villager_f: { style: "elder_shawl",     H: "#831843", T: "#db2777", G: "#fbcfe8", S: "#f5c69c", D: "#d49e72", E: "#0f172a", C: "#9d174d", L: "#fce7f3", W: "#fdf2f8", B: "#3f2e21" },
+          amb_farmer:     { style: "farmer_hat",      H: "#713f12", T: "#ca8a04", G: "#fde047", S: "#d9a066", D: "#b07d48", E: "#0f172a", C: "#3f6212", L: "#a3e635", W: "#ecfccb", B: "#362212" },
+          amb_merchant:   { style: "merchant_kaftan", H: "#4c1d95", T: "#eab308", G: "#fef08a", S: "#e6b385", D: "#c28e61", E: "#0f172a", C: "#5b21b6", L: "#c4b5fd", W: "#f5f3ff", B: "#29180d" },
+          amb_elder_m:    { style: "turban_beard",    H: "#d4d4d8", T: "#57534e", G: "#e7e5e4", S: "#e0b084", D: "#bd8d64", E: "#0f172a", C: "#44403c", L: "#a8a29e", W: "#f5f5f4", B: "#292524" },
+          amb_elder_f:    { style: "elder_shawl",     H: "#3730a3", T: "#818cf8", G: "#e0e7ff", S: "#e0b084", D: "#bd8d64", E: "#0f172a", C: "#312e81", L: "#c7d2fe", W: "#eef2ff", B: "#1e1b4b" },
+          amb_artisan:    { style: "artisan_apron",   H: "#3f2e21", T: "#9a3412", G: "#fdba74", S: "#e6b385", D: "#c28e61", E: "#0f172a", C: "#475569", L: "#c2410c", W: "#ffedd5", B: "#1e293b" },
+          amb_traveler:   { style: "scholar_cap",     H: "#1f2937", T: "#047857", G: "#6ee7b7", S: "#eab88d", D: "#c7946b", E: "#0f172a", C: "#065f46", L: "#a7f3d0", W: "#ecfdf5", B: "#362212" }
+        };
+
         const c = this.createCanvas(16, 16);
         const ctx = c.getContext("2d");
 
@@ -2390,47 +2547,262 @@
         ctx.fillStyle = "rgba(0,0,0,0.34)";
         ctx.fillRect(3, 14, 10, 2);
 
-        const isBearded = paletteKey === "scholar";
+        const isProtagonist = Boolean(playerCloaks[paletteKey]);
+        if (isProtagonist) {
+          const pal = playerCloaks[paletteKey];
+          let matrix;
+          if (dir === "down") {
+            matrix = [
+              "....HHH..HHH....",
+              "...HHHHHHHHHH...",
+              "..HHGGGGGGGGHH..",
+              "..HHSSSSSSSSHH..",
+              "..HSEESSSSEESH..",
+              "...SSDSSSSDS....",
+              "....SDDDDDDS....",
+              "..PGGCWLLWCGGP..",
+              ".PPCCCLLLLCCCPP.",
+              ".PPCCGGGGGGCCPP.",
+              "..SSCCCCCCCCSS..",
+              "...CCCCWWCCCC...",
+              "...CCCC..CCCC...",
+              "....BB....BB....",
+              "................",
+              "................"
+            ];
+            if (frame === 1) {
+              matrix[10] = "..DDCCCCCCCCSS..";
+              matrix[13] = "....BB.....B....";
+            } else if (frame === 2) {
+              matrix[10] = "..SSCCCCCCCCDD..";
+              matrix[13] = ".....B....BB....";
+            }
+          } else if (dir === "up") {
+            // Back view highlights the protagonist's leather expedition backpack (P) & rolled scroll tube (R)
+            matrix = [
+              "....HHH..HHH....",
+              "...HHHHHHHHHH...",
+              "..HHGGGGGGGGHH..",
+              "..HHHHHHHHHHHH..",
+              "...HHHHHHHHHH...",
+              "....SDDDDDDS....",
+              "..CGGCCCCCCGGC..",
+              "..CCRRRRRRRRCC..",
+              "..CCPPPPPPPPCC..",
+              "..SSPPGGGGPPSS..",
+              "...CPPPPPPPPC...",
+              "...CCCC..CCCC...",
+              "....BB....BB....",
+              "................",
+              "................",
+              "................"
+            ];
+            if (frame === 1) matrix[12] = "....BB.....B....";
+            else if (frame === 2) matrix[12] = ".....B....BB....";
+          } else if (dir === "left") {
+            matrix = [
+              "....HHHHHHH.....",
+              "...HHHHHHHHH....",
+              "..GGGGHHHHHHH...",
+              "...SSSSSSSSHH...",
+              "...SEESSSSSHH...",
+              "...SDDDDDDS.....",
+              "....CCGGGGPPR...",
+              "...CCCLLLLPPPR..",
+              "...CCLLLLLPPPR..",
+              "...CCCCSSCPPP...",
+              "....CCCCCCCC....",
+              "....CCC..CCC....",
+              "....BB....BB....",
+              "................",
+              "................",
+              "................"
+            ];
+            if (frame === 1) matrix[12] = "...BB.....B.....";
+            else if (frame === 2) matrix[12] = ".....BB....B....";
+          } else {
+            matrix = [
+              ".....HHHHHHH....",
+              "....HHHHHHHHH...",
+              "...HHHHHHHGGGG..",
+              "...HHSSSSSSSS...",
+              "...HHSSSSSEES...",
+              ".....SDDDDDDS...",
+              "...RPPGGGGCC....",
+              "..RPPPLLLLCCC...",
+              "..RPPPLLLLLCC...",
+              "...PPPCSCCCC....",
+              "....CCCCCCCC....",
+              "....CCC..CCC....",
+              "....BB....BB....",
+              "................",
+              "................",
+              "................"
+            ];
+            if (frame === 1) matrix[12] = ".....B.....BB...";
+            else if (frame === 2) matrix[12] = "....B....BB.....";
+          }
+          this.drawMatrix(ctx, matrix, pal);
+          this.charSprites[cacheKey] = c;
+          return c;
+        }
+
+        // Render Distinct NPC Archetype
+        const arch = npcArchetypes[paletteKey] || npcArchetypes.amb_villager_m;
+        const st = arch.style;
         let matrix;
 
         if (dir === "down") {
-          matrix = [
-            ".....HHHHHH.....",
-            "....HHHHHHHH....",
-            "...HHGGGGGGHH...",
-            "...HSSSSSSSS....",
-            "..HHSEESSEESHH..",
-            "...HSDSSSSDSH...",
-            "....SDDDDDDS....",
-            "...CCGWLLWGCC...",
-            "..CCCLLLLLLCCC..",
-            "..CCCLGGGGLLCC..",
-            "..SSCCCCCCCCSS..",
-            "...CCCCCCCCCC...",
-            "...CCCC..CCCC...",
-            "....BB....BB....",
-            "................",
-            "................"
-          ];
-          if (isBearded) {
-            matrix[6] = "....SHHHHHHS....";
-            matrix[7] = "...CCGHHHHGCC...";
+          if (st === "turban_beard" || st === "khatib_bisht") {
+            matrix = [
+              "....TTTTTTTT....",
+              "...TTTTTTTTTT...",
+              "..TTTTGGGGTTTT..",
+              "...TSSSSSSSS....",
+              "..TTSEESSEESTT..",
+              "...SSDSSSSDS....",
+              "....SHHHHHHS....",
+              "...CGHHHHHHGC...",
+              "..CCCLLLLLLCCC..",
+              "..CCGWLLLLWGCC..",
+              "..SSCCCCCCCCSS..",
+              "...CCCCCCCCCC...",
+              "...CCCC..CCCC...",
+              "....BB....BB....",
+              "................",
+              "................"
+            ];
+          } else if (st === "hijab_robe" || st === "elder_shawl") {
+            matrix = [
+              "....TTTTTTTT....",
+              "...TTTTTTTTTT...",
+              "..TTGGGGGGGGTT..",
+              "..TTSSSSSSSSST..",
+              "..TTSEESSEESTT..",
+              "..TTSDSSSSDSST..",
+              "..TTTDSSSSDDTT..",
+              "...TTTTTTTTTT...",
+              "..CCCLLLLLLCCC..",
+              "..CCCLGGGGLLCC..",
+              "..SSCCCCCCCCSS..",
+              "...CCCCCCCCCC...",
+              "...CCCCCCCCCC...",
+              "....BB....BB....",
+              "................",
+              "................"
+            ];
+          } else if (st === "farmer_hat") {
+            matrix = [
+              "....TTTTTTTT....",
+              "..TTTTTTTTTTTT..",
+              ".TTTTGGGGGGTTTT.",
+              "...HSSSSSSSS....",
+              "..HHSEESSEESHH..",
+              "...SSDSSSSDS....",
+              "....SDDDDDDS....",
+              "...CCLLLLLLCC...",
+              "..SSCCLLLLCCSS..",
+              "..SSCCGGGGCCSS..",
+              "..SSCCCCCCCCSS..",
+              "...CCCCCCCCCC...",
+              "...CCCC..CCCC...",
+              "....BB....BB....",
+              "................",
+              "................"
+            ];
+          } else if (st === "warden_armor") {
+            matrix = [
+              "....TTTTTTTT....",
+              "...TTTTTTTTTT...",
+              "..TTGGGGGGGGTT..",
+              "..TTSSSSSSSSST..",
+              "..TTSEESSEESTT..",
+              "...TSDSSSSDS....",
+              "....SDDDDDDS....",
+              "..TTTCCCCCCGGT..",
+              ".TTTCCCCCCCCCTT.",
+              "..SSCCGGGGCCSS..",
+              "..SSCCCCCCCCSS..",
+              "...CCCCCCCCCC...",
+              "...CCCC..CCCC...",
+              "....BB....BB....",
+              "................",
+              "................"
+            ];
+          } else if (st === "merchant_kaftan") {
+            matrix = [
+              "...TTTTTTTTTT...",
+              "..TTTTTTTTTTTT..",
+              "..TTTTGGGGTTTT..",
+              "...HSSSSSSSS....",
+              "..HHSEESSEESHH..",
+              "...SSDSSSSDS....",
+              "....SDDDDDDS....",
+              "..CCCCWWWWCCCC..",
+              "..CCLLGGGGLLCC..",
+              "..CCLLLLLLLLCC..",
+              "..SSCCCCCCCCSS..",
+              "...CCCCCCCCCC...",
+              "...CCCC..CCCC...",
+              "....BB....BB....",
+              "................",
+              "................"
+            ];
+          } else if (st === "youth_vest" || st === "artisan_apron") {
+            matrix = [
+              "...HH..HH..HH...",
+              "...HHHHHHHHHH...",
+              "...TTTTTTTTTT...",
+              "...HSSSSSSSS....",
+              "..HHSEESSEESHH..",
+              "...SSDSSSSDS....",
+              "....SDDDDDDS....",
+              "...SSCCCCCCSS...",
+              "..SSCCLLLLCCSS..",
+              "..SSCCLLLLCCSS..",
+              "..SSCCGGGGCCSS..",
+              "...CCCCCCCCCC...",
+              "...CCCC..CCCC...",
+              "....BB....BB....",
+              "................",
+              "................"
+            ];
+          } else {
+            // scholar_cap / villager_tunic
+            matrix = [
+              "....TTTTTTTT....",
+              "...TTTTTTTTTT...",
+              "...HHHHHHHHHH...",
+              "...HSSSSSSSS....",
+              "..HHSEESSEESHH..",
+              "...SSDSSSSDS....",
+              "....SDDDDDDS....",
+              "...CCCWWWWCCC...",
+              "..CCCLLLLLLCCC..",
+              "..CCCCGGGGCCCC..",
+              "..SSCCCCCCCCSS..",
+              "...CCCCCCCCCC...",
+              "...CCCC..CCCC...",
+              "....BB....BB....",
+              "................",
+              "................"
+            ];
           }
           if (frame === 1) {
             matrix[10] = "..DDCCCCCCCCSS..";
             matrix[13] = "....BB.....B....";
-          }
-          if (frame === 2) {
+          } else if (frame === 2) {
             matrix[10] = "..SSCCCCCCCCDD..";
             matrix[13] = ".....B....BB....";
           }
         } else if (dir === "up") {
+          const headT = (st === "youth_vest" || st === "artisan_apron") ? "H" : "T";
           matrix = [
-            ".....HHHHHH.....",
-            "....HHHHHHHH....",
-            "...HHGGGGGGHH...",
-            "...HHHHHHHHHH...",
-            "..HHHHHHHHHHHH..",
+            `....${headT}${headT}${headT}${headT}${headT}${headT}${headT}${headT}....`,
+            `...${headT}${headT}${headT}${headT}${headT}${headT}${headT}${headT}${headT}${headT}...`,
+            `..${headT}${headT}GGGGGGGG${headT}${headT}..`,
+            `...${headT}${headT}${headT}${headT}${headT}${headT}${headT}${headT}${headT}${headT}...`,
+            `..${headT}${headT}${headT}${headT}${headT}${headT}${headT}${headT}${headT}${headT}${headT}${headT}..`,
             "....SDDDDDDS....",
             "...CCGGGGGGCC...",
             "..CCCCLLLLCCCC..",
@@ -2444,14 +2816,15 @@
             "................"
           ];
           if (frame === 1) matrix[12] = "....BB.....B....";
-          if (frame === 2) matrix[12] = ".....B....BB....";
+          else if (frame === 2) matrix[12] = ".....B....BB....";
         } else if (dir === "left") {
+          const headT = (st === "youth_vest" || st === "artisan_apron") ? "H" : "T";
           matrix = [
-            ".....HHHHHH.....",
-            "....HHHHHHHH....",
-            "...GGGHHHHHHH...",
-            "...SSSSSSSSHH...",
-            "...SEESSSSSHH...",
+            `....${headT}${headT}${headT}${headT}${headT}${headT}${headT}.....`,
+            `...${headT}${headT}${headT}${headT}${headT}${headT}${headT}${headT}${headT}....`,
+            `...GGG${headT}${headT}${headT}${headT}${headT}${headT}${headT}...`,
+            `...SSSSSSSS${headT}${headT}...`,
+            `...SEESSSSS${headT}${headT}...`,
             "...SDDDDDDS.....",
             "....CCGGGG......",
             "...CCCLLLLCC....",
@@ -2465,14 +2838,15 @@
             "................"
           ];
           if (frame === 1) matrix[12] = "...BB.....B.....";
-          if (frame === 2) matrix[12] = ".....BB....B....";
+          else if (frame === 2) matrix[12] = ".....BB....B....";
         } else {
+          const headT = (st === "youth_vest" || st === "artisan_apron") ? "H" : "T";
           matrix = [
-            ".....HHHHHH.....",
-            "....HHHHHHHH....",
-            "...HHHHHHHGGG...",
-            "...HHSSSSSSSS...",
-            "...HHSSSSSEES...",
+            `.....${headT}${headT}${headT}${headT}${headT}${headT}${headT}....`,
+            `....${headT}${headT}${headT}${headT}${headT}${headT}${headT}${headT}${headT}...`,
+            `...${headT}${headT}${headT}${headT}${headT}${headT}${headT}GGG...`,
+            `...${headT}${headT}SSSSSSSS...`,
+            `...${headT}${headT}SSSSSEES...`,
             ".....SDDDDDDS...",
             "......GGGGCC....",
             "....CCLLLLCCC...",
@@ -2486,10 +2860,10 @@
             "................"
           ];
           if (frame === 1) matrix[12] = ".....B.....BB...";
-          if (frame === 2) matrix[12] = "....B....BB.....";
+          else if (frame === 2) matrix[12] = "....B....BB.....";
         }
 
-        this.drawMatrix(ctx, matrix, pal);
+        this.drawMatrix(ctx, matrix, arch);
         this.charSprites[cacheKey] = c;
         return c;
       }
@@ -3177,7 +3551,7 @@
             id: "npc_alfarisi",
             name: { id: "Master Al-Farisi", en: "Master Al-Farisi" },
             role: { id: "Kepala Astronom", en: "Chief Astronomer" },
-            palette: "scholar",
+            palette: "npc_alfarisi",
             tx: 11,
             ty: 5,
             dir: "down"
@@ -3186,7 +3560,7 @@
             id: "npc_tariq",
             name: { id: "Ahli Botani Tariq", en: "Botanist Tariq" },
             role: { id: "Peneliti Alam", en: "Natural Researcher" },
-            palette: "youth",
+            palette: "npc_tariq",
             tx: 16,
             ty: 10,
             dir: "left"
@@ -3195,7 +3569,7 @@
             id: "npc_zahra",
             name: { id: "Juru Tulis Zahra", en: "Scribe Zahra" },
             role: { id: "Sejarawan Perpustakaan", en: "Library Historian" },
-            palette: "emerald",
+            palette: "npc_zahra",
             tx: 7,
             ty: 8,
             dir: "down"
@@ -3204,7 +3578,7 @@
             id: "npc_ch1_idris",
             name: { id: "Cendekiawan Idris", en: "Scholar Idris" },
             role: { id: "Pengamat Jam Matahari", en: "Sundial Geometrician" },
-            palette: "royal",
+            palette: "npc_idris",
             tx: 34,
             ty: 10,
             dir: "up",
@@ -3217,7 +3591,7 @@
             id: "npc_ch1_hasan",
             name: { id: "Pustakawan Hasan", en: "Librarian Hasan" },
             role: { id: "Penjaga Skriptorium Selatan", en: "Southern Scriptorium Keeper" },
-            palette: "amber",
+            palette: "npc_hasan",
             tx: 12,
             ty: 22,
             dir: "down",
@@ -3317,7 +3691,7 @@
             id: "npc_aminah",
             name: { id: "Tetua Aminah", en: "Elder Aminah" },
             role: { id: "Penjaga Desa", en: "Village Guardian" },
-            palette: "elder",
+            palette: "npc_aminah",
             tx: 11,
             ty: 10,
             dir: "down"
@@ -3326,7 +3700,7 @@
             id: "npc_halim",
             name: { id: "Saudagar Halim", en: "Merchant Halim" },
             role: { id: "Pedagang Rempah", en: "Spice Trader" },
-            palette: "merchant",
+            palette: "npc_halim",
             tx: 16,
             ty: 6,
             dir: "down"
@@ -3335,7 +3709,7 @@
             id: "npc_ch2_khadijah",
             name: { id: "Petani Khadijah", en: "Farmer Khadijah" },
             role: { id: "Penjaga Kebun Syukur", en: "Orchard Caretaker" },
-            palette: "emerald",
+            palette: "npc_khadijah",
             tx: 13,
             ty: 23,
             dir: "left",
@@ -3348,7 +3722,7 @@
             id: "npc_ch2_yusuf",
             name: { id: "Pedagang Yusuf", en: "Trader Yusuf" },
             role: { id: "Penjaga Pasar Kejujuran", en: "Honest Market Steward" },
-            palette: "amber",
+            palette: "npc_yusuf",
             tx: 35,
             ty: 6,
             dir: "down",
@@ -3443,7 +3817,7 @@
             id: "npc_zayd",
             name: { id: "Penjaga Zayd", en: "Warden Zayd" },
             role: { id: "Mediator Perdamaian", en: "Peace Mediator" },
-            palette: "guard",
+            palette: "npc_zayd",
             tx: 12,
             ty: 9,
             dir: "down"
@@ -3452,7 +3826,7 @@
             id: "npc_farhan",
             name: { id: "Ketua Pemuda Farhan", en: "Youth Leader Farhan" },
             role: { id: "Perwakilan Pelajar", en: "Student Representative" },
-            palette: "youth",
+            palette: "npc_farhan",
             tx: 11,
             ty: 5,
             dir: "down"
@@ -3461,7 +3835,7 @@
             id: "npc_ch3_malik",
             name: { id: "Pelajar Malik", en: "Student Malik" },
             role: { id: "Anggota Serikat Timur", en: "Eastern Guild Member" },
-            palette: "royal",
+            palette: "npc_malik",
             tx: 35,
             ty: 8,
             dir: "down",
@@ -3474,7 +3848,7 @@
             id: "npc_ch3_tabib",
             name: { id: "Tabib Luqman", en: "Healer Luqman" },
             role: { id: "Penasihat Kesehatan Akal", en: "Advisor of Sound Mind" },
-            palette: "scholar",
+            palette: "npc_tabib",
             tx: 36,
             ty: 28,
             dir: "up",
@@ -3568,7 +3942,7 @@
             id: "npc_salman",
             name: { id: "Khatib Salman", en: "Khatib Salman" },
             role: { id: "Pengajar Dakwah & Retorika", en: "Teacher of Eloquence" },
-            palette: "scholar",
+            palette: "npc_salman",
             tx: 12,
             ty: 9,
             dir: "down"
@@ -3577,7 +3951,7 @@
             id: "npc_ch4_fatimah",
             name: { id: "Ustadzah Fatimah", en: "Teacher Fatimah" },
             role: { id: "Pembimbing Majelis Tablig", en: "Tablig Assembly Guide" },
-            palette: "emerald",
+            palette: "npc_fatimah",
             tx: 36,
             ty: 9,
             dir: "down",
@@ -3590,7 +3964,7 @@
             id: "npc_ch4_ammar",
             name: { id: "Penyair Ammar", en: "Poet Ammar" },
             role: { id: "Penjaga Taman Dialog", en: "Dialogue Garden Host" },
-            palette: "royal",
+            palette: "npc_ammar",
             tx: 13,
             ty: 25,
             dir: "up",
@@ -3683,7 +4057,7 @@
             id: "npc_nabila",
             name: { id: "Arsiparis Nabila", en: "Archivist Nabila" },
             role: { id: "Penjaga Kronik Nusantara", en: "Keeper of Chronicles" },
-            palette: "amber",
+            palette: "npc_nabila",
             tx: 12,
             ty: 8,
             dir: "down"
@@ -3692,7 +4066,7 @@
             id: "npc_ch5_mansur",
             name: { id: "Sejarawan Mansur", en: "Historian Mansur" },
             role: { id: "Peneliti Naskah Pegon", en: "Pegon Manuscript Scholar" },
-            palette: "scholar",
+            palette: "npc_mansur",
             tx: 36,
             ty: 8,
             dir: "down",
@@ -3705,7 +4079,7 @@
             id: "npc_ch5_raihan",
             name: { id: "Santri Raihan", en: "Student Raihan" },
             role: { id: "Penjelajah Sejarah", en: "Historical Chronicler" },
-            palette: "youth",
+            palette: "npc_raihan",
             tx: 14,
             ty: 24,
             dir: "left",
@@ -3785,7 +4159,7 @@
             id: "npc_hall_mentor",
             name: { id: "Master Al-Farisi", en: "Master Al-Farisi" },
             role: { id: "Penjaga Aula Kebijaksanaan", en: "Guardian of the Hall of Wisdom" },
-            palette: "scholar",
+            palette: "npc_alfarisi",
             tx: 9,
             ty: 7,
             dir: "right"
@@ -3794,7 +4168,7 @@
             id: "npc_hall_nabila",
             name: { id: "Arsiparis Nabila", en: "Archivist Nabila" },
             role: { id: "Penjaga Kronik Nusantara", en: "Keeper of Chronicles" },
-            palette: "amber",
+            palette: "npc_nabila",
             tx: 14,
             ty: 7,
             dir: "left"
@@ -3804,7 +4178,394 @@
     };
 
     /*************************************************************************
-     * 5. GAME STATE & PERSISTENCE MANAGER
+     * 4B. AMBIENT WANDERING NPCS (Bilingual Greetings, Diverse Archetypes)
+     *************************************************************************/
+    const AMBIENT_NPCS_BY_REGION = {
+      1: [
+        {
+          id: "amb_ch1_1",
+          name: { id: "Peneliti الفلك Dawud", en: "Astrolabe Student Dawud" },
+          role: { id: "Pelajar Observatorium", en: "Observatory Student" },
+          palette: "amb_scholar_m",
+          homeTx: 8, homeTy: 10, roamRadius: 3, speed: 0.42,
+          greetings: [
+            { id: "Selamat siang! Langit di atas Kota Ilmu tampak begitu jernih hari ini.", en: "Good afternoon! The sky above the City of Knowledge is remarkably clear today." },
+            { id: "Para astronom di sini selalu mengingatkan bahwa mengamati alam semesta akan menambah rasa syukur kita.", en: "The astronomers here always remind us that observing the cosmos deepens our gratitude." },
+            { id: "Semoga perjalananmu dipenuhi cahaya ilmu dan hikmah!", en: "May your journey be filled with the light of knowledge and wisdom!" }
+          ]
+        },
+        {
+          id: "amb_ch1_2",
+          name: { id: "Pembaca Naskah Salma", en: "Manuscript Reader Salma" },
+          role: { id: "Pengunjung Perpustakaan", en: "Library Visitor" },
+          palette: "amb_scholar_f",
+          homeTx: 6, homeTy: 14, roamRadius: 3, speed: 0.36,
+          greetings: [
+            { id: "Halo, pengembara! Aku baru saja selesai membaca risalah optik di Baitul Hikmah.", en: "Hello, traveler! I just finished reading an optics treatise at the House of Wisdom." },
+            { id: "Suasana di sekitar perpustakaan ini sangat tenang dan nyaman untuk belajar.", en: "The atmosphere around this library is so peaceful and wonderful for studying." },
+            { id: "Senang melihat pencari ilmu baru berkunjung ke kota kami.", en: "It is always a joy to see a fellow seeker of knowledge visiting our city." }
+          ]
+        },
+        {
+          id: "amb_ch1_3",
+          name: { id: "Pelajar Zaki", en: "Apprentice Zaki" },
+          role: { id: "Santri Sains", en: "Science Apprentice" },
+          palette: "amb_student_m",
+          homeTx: 33, homeTy: 13, roamRadius: 3, speed: 0.48,
+          greetings: [
+            { id: "Taman Astronomi Timur ini adalah tempat favoritku untuk berdiskusi selepas kelas.", en: "This Eastern Astronomer's Garden is my favorite place to discuss lessons after class." },
+            { id: "Cuaca hari ini sangat indah untuk berjalan-jalan di sepanjang kanal.", en: "Beautiful weather today for a stroll along the canal bridges." },
+            { id: "Selamat menikmati kunjunganmu di Kota Ilmu Pengetahuan!", en: "Enjoy your time exploring the City of Knowledge!" }
+          ]
+        },
+        {
+          id: "amb_ch1_4",
+          name: { id: "Penyalin Kitab Nadia", en: "Calligrapher Nadia" },
+          role: { id: "Juru Tulis Muda", en: "Junior Calligrapher" },
+          palette: "amb_student_f",
+          homeTx: 11, homeTy: 27, roamRadius: 3, speed: 0.38,
+          greetings: [
+            { id: "Di Distrik Perpustakaan Selatan ini, kami merawat ratusan gulungan naskah kuno.", en: "Here in the Southern Library District, we care for hundreds of ancient scrolls." },
+            { id: "Menulis dengan tenang melatih kesabaran dan ketelitian pikiran.", en: "Careful calligraphy trains both patience and a focused mind." },
+            { id: "Semoga langkahmu selalu dimudahkan dalam menuntut ilmu!", en: "May your steps always be guided in your pursuit of learning!" }
+          ]
+        },
+        {
+          id: "amb_ch1_5",
+          name: { id: "Pengrajin Kompas Badr", en: "Instrument Maker Badr" },
+          role: { id: "Perajin Pasar Cendekia", en: "Scholarly Market Artisan" },
+          palette: "amb_artisan",
+          homeTx: 35, homeTy: 27, roamRadius: 3, speed: 0.44,
+          greetings: [
+            { id: "Pasar Cendekia selalu ramai oleh para pelajar yang mencari pena buluh, tinta, dan kompas.", en: "The Scholarly Marketplace is always lively with students looking for reed pens, ink, and compasses." },
+            { id: "Halo, musafir! Jangan ragu melihat-lihat keindahan arsitektur kota kami.", en: "Hello, traveler! Feel free to admire the architecture of our city." },
+            { id: "Semoga hari Anda penuh berkah dan kebahagiaan.", en: "Wishing you a blessed and joyful day." }
+          ]
+        }
+      ],
+      2: [
+        {
+          id: "amb_ch2_1",
+          name: { id: "Warga Desa Rania", en: "Villager Rania" },
+          role: { id: "Perangkai Bunga", en: "Flower Gardener" },
+          palette: "amb_villager_f",
+          homeTx: 7, homeTy: 11, roamRadius: 3, speed: 0.38,
+          greetings: [
+            { id: "Selamat datang di Desa Kebajikan! Bunga-bunga di tepi sungai sedang mekar indah.", en: "Welcome to the Village of Virtue! The blossoms along the riverbank are in full bloom." },
+            { id: "Desa kami sangat damai karena setiap warga saling menjaga tutur kata.", en: "Our village is so peaceful because neighbors always speak kindly to one another." },
+            { id: "Semoga perjalananmu menyenangkan, pengembara muda!", en: "Have a wonderful journey, young traveler!" }
+          ]
+        },
+        {
+          id: "amb_ch2_2",
+          name: { id: "Pekebun Salman", en: "Orchardist Salman" },
+          role: { id: "Petani Desa", en: "Village Farmer" },
+          palette: "amb_farmer",
+          homeTx: 17, homeTy: 12, roamRadius: 3, speed: 0.41,
+          greetings: [
+            { id: "Angin sepoi-sepoi dari sungai membuat ladang kami terasa sejuk sepanjang hari.", en: "The gentle breeze from the river keeps our fields cool all day long." },
+            { id: "Kami selalu bersyukur atas air sungai yang jernih dan tanah yang subur ini.", en: "We are ever grateful for this clear river water and fertile soil." },
+            { id: "Silakan beristirahat sejenak di bawah pohon-pohon bunga jika engkau lelah.", en: "Feel free to rest beneath the blossom trees whenever you need a break." }
+          ]
+        },
+        {
+          id: "amb_ch2_3",
+          name: { id: "Penenun Maryam", en: "Weaver Maryam" },
+          role: { id: "Warga Pasar Timur", en: "Eastern Market Resident" },
+          palette: "amb_elder_f",
+          homeTx: 34, homeTy: 12, roamRadius: 3, speed: 0.34,
+          greetings: [
+            { id: "Di Pasar Kejujuran ini, pedagang dan pembeli saling mempercayai seperti keluarga.", en: "Here at the Honest Market, traders and shoppers trust one another like family." },
+            { id: "Senyuman ramah kepada sesama adalah kebaikan yang paling mudah dilakukan.", en: "A warm smile to your neighbor is the easiest act of kindness." },
+            { id: "Semoga keselamatan menyertai perjalananmu di Ardhana.", en: "May safety and peace accompany your travels through Ardhana." }
+          ]
+        },
+        {
+          id: "amb_ch2_4",
+          name: { id: "Penggembala Haris", en: "Herdsman Haris" },
+          role: { id: "Warga Lembah Selatan", en: "Southern Valley Villager" },
+          palette: "amb_villager_m",
+          homeTx: 16, homeTy: 24, roamRadius: 3, speed: 0.45,
+          greetings: [
+            { id: "Selamat sore! Lembah pertanian di selatan desa ini sangat asri, bukan?", en: "Good afternoon! The farmlands in the southern valley are quite scenic, aren't they?" },
+            { id: "Gotong royong membuat pekerjaan berat di ladang terasa ringan.", en: "Working together makes even the heaviest farm work feel light." },
+            { id: "Nikmatilah udara segar Desa Kebajikan!", en: "Enjoy the fresh air of the Village of Virtue!" }
+          ]
+        },
+        {
+          id: "amb_ch2_5",
+          name: { id: "Kakek Ibrahim", en: "Grandfather Ibrahim" },
+          role: { id: "Sesepuh Tepian Sungai", en: "Riverside Elder" },
+          palette: "amb_elder_m",
+          homeTx: 35, homeTy: 26, roamRadius: 2, speed: 0.3,
+          greetings: [
+            { id: "Mendengarkan gemericik air mancur di Taman Kerukunan selalu menenangkan hati.", en: "Listening to the fountain in Harmony Commons always brings peace to the heart." },
+            { id: "Kehormatan sebuah desa terletak pada kejujuran dan keramahtamahan warganya.", en: "The honor of a village lies in the honesty and hospitality of its people." },
+            { id: "Semoga langkahmu selalu diberkahi hikmah, anak muda.", en: "May your steps always be blessed with wisdom, young one." }
+          ]
+        }
+      ],
+      3: [
+        {
+          id: "amb_ch3_1",
+          name: { id: "Tukang Batu Rashid", en: "Stonemason Rashid" },
+          role: { id: "Perajin Pemulihan Distrik", en: "District Restoration Mason" },
+          palette: "amb_artisan",
+          homeTx: 8, homeTy: 13, roamRadius: 3, speed: 0.36,
+          greetings: [
+            { id: "Sedikit demi sedikit, kami memperbaiki jalanan batu dan lentera di distrik ini.", en: "Little by little, we are repairing the stone streets and lanterns across this district." },
+            { id: "Ketika warga bersatu dalam damai, lingkungan yang rusak pun bisa kembali indah.", en: "When residents unite in peace, even a weathered neighborhood can flourish again." },
+            { id: "Tetaplah berhati-hati di jalan, pengembara.", en: "Walk safely on your journey, traveler." }
+          ]
+        },
+        {
+          id: "amb_ch3_2",
+          name: { id: "Warga Suhaila", en: "Resident Suhaila" },
+          role: { id: "Penjaga Taman Kecil", en: "Courtyard Caretaker" },
+          palette: "amb_villager_f",
+          homeTx: 33, homeTy: 11, roamRadius: 2, speed: 0.33,
+          greetings: [
+            { id: "Syukurlah suasana di sekitar pelataran timur kini jauh lebih tenang dan aman.", en: "Thankfully the atmosphere around the eastern courtyard is much calmer and safer now." },
+            { id: "Para pemuda kini lebih sering berkumpul untuk belajar bersama di paviliun.", en: "The youth now gather to study together at the pavilion instead of arguing." },
+            { id: "Semoga kedamaian selalu terjaga di seluruh Ardhana.", en: "May peace endure across all of Ardhana." }
+          ]
+        },
+        {
+          id: "amb_ch3_3",
+          name: { id: "Pelajar Muda Karim", en: "Junior Student Karim" },
+          role: { id: "Murid Balai Belajar", en: "Study Hall Pupil" },
+          palette: "amb_student_m",
+          homeTx: 14, homeTy: 26, roamRadius: 3, speed: 0.42,
+          greetings: [
+            { id: "Aku senang jembatan kanal selatan sudah bisa dilalui dengan aman untuk menuju balai belajar.", en: "I am glad the southern canal bridge is safe to cross on my way to the study hall." },
+            { id: "Pikiran yang sehat dan tenang membuat pelajaran jauh lebih mudah dipahami!", en: "A clear and calm mind makes every lesson so much easier to understand!" },
+            { id: "Halo, kakak pengembara! Semangat terus ya!", en: "Hello, traveler! Keep up the great spirit!" }
+          ]
+        }
+      ],
+      4: [
+        {
+          id: "amb_ch4_1",
+          name: { id: "Musafir Tariqah", en: "Traveler Tariqah" },
+          role: { id: "Tamu Kota Harmoni", en: "Guest of Harmony" },
+          palette: "amb_traveler",
+          homeTx: 8, homeTy: 11, roamRadius: 3, speed: 0.4,
+          greetings: [
+            { id: "Kubah pirus dan pelataran pualam di Kota Harmoni ini sungguh menyejukkan mata!", en: "The turquoise domes and marble courtyards of the City of Harmony are truly breathtaking!" },
+            { id: "Setiap orang yang kutemui di kota ini menyapa dengan tutur kata yang lembut.", en: "Everyone I meet in this city greets visitors with such gentle and respectful words." },
+            { id: "Semoga perjalananmu menyenangkan, sahabat!", en: "Wishing you a pleasant journey, friend!" }
+          ]
+        },
+        {
+          id: "amb_ch4_2",
+          name: { id: "Pelajar Retorika Bilal", en: "Rhetoric Student Bilal" },
+          role: { id: "Santri Majelis Harmoni", en: "Harmony Assembly Student" },
+          palette: "amb_scholar_m",
+          homeTx: 35, homeTy: 12, roamRadius: 3, speed: 0.44,
+          greetings: [
+            { id: "Kami belajar bahwa nasihat yang baik selalu disampaikan dengan empati dan penghormatan.", en: "We learn here that good counsel is always shared with empathy and respect." },
+            { id: "Taman Kolonade Timur ini sangat indah saat sinar matahari menyinari pilar-pilarnya.", en: "The Eastern Colonnade Garden looks magnificent when sunlight hits the marble pillars." },
+            { id: "Selamat menjelajahi Kota Harmoni!", en: "Enjoy exploring the City of Harmony!" }
+          ]
+        },
+        {
+          id: "amb_ch4_3",
+          name: { id: "Warga Yasmin", en: "Citizen Yasmin" },
+          role: { id: "Penjaga Rumah Jamuan", en: "Hospitality Hostess" },
+          palette: "amb_scholar_f",
+          homeTx: 11, homeTy: 26, roamRadius: 3, speed: 0.37,
+          greetings: [
+            { id: "Di Distrik Hunian Santun ini, pintu kami selalu terbuka untuk menyambut para pencari ilmu.", en: "In this Hospitality Quarter, our doors are always open to welcome seekers of knowledge." },
+            { id: "Air mancur di taman selatan ini menjadi tempat warga bertukar cerita setiap sore.", en: "The southern garden fountain is where neighbors share stories every afternoon." },
+            { id: "Semoga hatimu selalu dipenuhi ketenangan dan kedamaian.", en: "May your heart always be filled with serenity and peace." }
+          ]
+        },
+        {
+          id: "amb_ch4_4",
+          name: { id: "Saudagar Nabil", en: "Merchant Nabil" },
+          role: { id: "Pengunjung Pelataran Pualam", en: "Esplanade Visitor" },
+          palette: "amb_merchant",
+          homeTx: 34, homeTy: 26, roamRadius: 3, speed: 0.39,
+          greetings: [
+            { id: "Aku telah berdagang ke banyak kota, namun kerukunan di Kota Harmoni tiada duanya.", en: "I have traded in many cities, yet the harmony and courtesy here are unmatched." },
+            { id: "Jembatan kembar di atas kanal pualam ini menghubungkan seluruh taman kota.", en: "The twin bridges over the marble canal connect all the city's gardens." },
+            { id: "Selamat siang, pengembara! Semoga harimu menyenangkan.", en: "Good day, traveler! Have a wonderful time." }
+          ]
+        }
+      ],
+      5: [
+        {
+          id: "amb_ch5_1",
+          name: { id: "Peneliti Sejarah Arif", en: "History Researcher Arif" },
+          role: { id: "Pengkaji Naskah Nusantara", en: "Nusantara Manuscript Scholar" },
+          palette: "amb_scholar_m",
+          homeTx: 9, homeTy: 12, roamRadius: 3, speed: 0.38,
+          greetings: [
+            { id: "Berada di Suaka Para Ulama membuatku kagum pada ketekunan ulama Nusantara zaman dahulu.", en: "Standing in the Sanctuary of Scholars fills me with awe for the dedication of our archipelago's ulama." },
+            { id: "Banyak naskah di sini ditulis dengan tinta yang masih jelas meski telah berusia berabad-abad.", en: "Many manuscripts here are written in ink that remains crisp even after centuries." },
+            { id: "Semoga semangat keilmuan mereka terus hidup di generasi kita!", en: "May their scholarly spirit continue to thrive in our generation!" }
+          ]
+        },
+        {
+          id: "amb_ch5_2",
+          name: { id: "Santriwati Aisyah", en: "Student Aisyah" },
+          role: { id: "Pelajar Aksara Pegon", en: "Pegon Script Student" },
+          palette: "amb_student_f",
+          homeTx: 35, homeTy: 12, roamRadius: 3, speed: 0.42,
+          greetings: [
+            { id: "Hari ini kami sedang mempelajari keindahan kaligrafi aksara Pegon di Balai Naskah Timur.", en: "Today we are studying the beauty of Pegon script calligraphy in the Eastern Manuscript Hall." },
+            { id: "Para ulama terdahulu menerjemahkan ilmu tinggi ke bahasa lokal agar mudah dipahami rakyat.", en: "Earlier scholars translated deep wisdom into local scripts so ordinary people could learn easily." },
+            { id: "Halo, pengembara! Senang bertemu denganmu di sini.", en: "Hello, traveler! Lovely to meet you here." }
+          ]
+        },
+        {
+          id: "amb_ch5_3",
+          name: { id: "Musafir Maritim Danu", en: "Maritime Traveler Danu" },
+          role: { id: "Penjelajah Kepulauan", en: "Archipelago Wayfarer" },
+          palette: "amb_traveler",
+          homeTx: 11, homeTy: 26, roamRadius: 3, speed: 0.45,
+          greetings: [
+            { id: "Jalur pelayaran ilmu dari Nusantara hingga Makkah dan Kairo sungguh menginspirasi!", en: "The maritime routes of scholarship from Nusantara to Mecca and Cairo are truly inspiring!" },
+            { id: "Perpustakaan Maritim di sebelah barat ini menyimpan peta-peta pelayaran para pencari ilmu.", en: "The Maritime Library to the west preserves historic sea charts of knowledge seekers." },
+            { id: "Semoga angin kebaikan selalu mengiringi perjalananmu!", en: "May fair winds always accompany your journey!" }
+          ]
+        },
+        {
+          id: "amb_ch5_4",
+          name: { id: "Ustadz Hakim", en: "Senior Scholar Hakim" },
+          role: { id: "Pengajar Turats", en: "Classical Texts Mentor" },
+          palette: "amb_elder_m",
+          homeTx: 35, homeTy: 27, roamRadius: 2, speed: 0.32,
+          greetings: [
+            { id: "Ilmu yang bermanfaat adalah warisan terbaik yang tak akan pernah habis dimakan waktu.", en: "Beneficial knowledge is the finest legacy—one that never fades with time." },
+            { id: "Pelataran sejarah di selatan ini sangat tenang untuk merenungkan hikmah perjalanan.", en: "This southern historical cloister is a tranquil place to reflect on wisdom." },
+            { id: "Semoga keberkahan ilmu selalu menyertaimu, anak muda.", en: "May the blessings of knowledge remain with you always, young traveler." }
+          ]
+        }
+      ],
+      6: []
+    };
+
+    // Active runtime state for wandering ambient NPCs in the current region
+    let activeAmbientNpcs = [];
+    let currentAmbientRegionId = null;
+
+    function initAmbientNpcsForRegion(regionId) {
+      currentAmbientRegionId = regionId;
+      const templates = AMBIENT_NPCS_BY_REGION[regionId] || [];
+      activeAmbientNpcs = templates.map((tpl, idx) => ({
+        ...tpl,
+        isNpc: true,
+        isAmbient: true,
+        wx: tpl.homeTx * 16,
+        wy: tpl.homeTy * 16,
+        tx: tpl.homeTx,
+        ty: tpl.homeTy,
+        dir: ["down", "left", "right", "up"][idx % 4],
+        moveState: idx % 2 === 0 ? "idle" : "walk",
+        stateTimer: 45 + (idx * 29) % 90,
+        animTimer: 0,
+        animFrame: 0,
+        greetingIndex: 0
+      }));
+    }
+
+    function canAmbientNpcStandAt(npc, testWx, testWy) {
+      const reg = REGIONS[state.currentRegion];
+      if (!reg) return false;
+
+      // Stay within designated roaming radius around home coordinates
+      const distFromHome = Math.hypot(testWx - npc.homeTx * 16, testWy - npc.homeTy * 16);
+      if (distFromHome > (npc.roamRadius || 3) * 16) return false;
+
+      // Check standard map/building/prop/main-NPC collision
+      if (isColliding(testWx + 3, testWy + 7, 10, 8)) return false;
+
+      // Avoid colliding with the player character
+      const pDist = Math.hypot(testWx - state.playerPos.x, testWy - state.playerPos.y);
+      if (pDist < 18) return false;
+
+      // Keep comfortable distance from main story NPCs & quest props so they never block interactions
+      for (const mainNpc of reg.npcs) {
+        if (Math.hypot(testWx - mainNpc.tx * 16, testWy - mainNpc.ty * 16) < 24) return false;
+      }
+      for (const prop of reg.props) {
+        if (Math.hypot(testWx - prop.tx * 16, testWy - prop.ty * 16) < 20) return false;
+      }
+
+      // Avoid clumping with other ambient NPCs
+      for (const other of activeAmbientNpcs) {
+        if (other.id === npc.id) continue;
+        if (Math.hypot(testWx - other.wx, testWy - other.wy) < 18) return false;
+      }
+
+      return true;
+    }
+
+    function updateAmbientNpcs() {
+      if (currentAmbientRegionId !== state.currentRegion) {
+        initAmbientNpcsForRegion(state.currentRegion);
+      }
+      if (!activeAmbientNpcs.length || activeDialogue || currentModalTab) return;
+
+      const dirs = [
+        { name: "down", vx: 0, vy: 1 },
+        { name: "up", vx: 0, vy: -1 },
+        { name: "left", vx: -1, vy: 0 },
+        { name: "right", vx: 1, vy: 0 }
+      ];
+
+      for (const npc of activeAmbientNpcs) {
+        // Lightweight update for off-screen ambient NPCs far from camera
+        const offScreen =
+          npc.wx < camera.x - 96 ||
+          npc.wx > camera.x + VIEW_W + 96 ||
+          npc.wy < camera.y - 96 ||
+          npc.wy > camera.y + VIEW_H + 96;
+
+        npc.stateTimer--;
+        if (npc.stateTimer <= 0) {
+          if (npc.moveState === "walk") {
+            npc.moveState = "idle";
+            npc.animFrame = 0;
+            npc.stateTimer = 70 + Math.floor(Math.random() * 110);
+          } else {
+            npc.moveState = "walk";
+            const picked = dirs[Math.floor(Math.random() * dirs.length)];
+            npc.dir = picked.name;
+            npc.stateTimer = 45 + Math.floor(Math.random() * 85);
+          }
+        }
+
+        if (npc.moveState === "walk" && !offScreen) {
+          const dirObj = dirs.find(d => d.name === npc.dir) || dirs[0];
+          const nx = npc.wx + dirObj.vx * (npc.speed || 0.4);
+          const ny = npc.wy + dirObj.vy * (npc.speed || 0.4);
+
+          if (canAmbientNpcStandAt(npc, nx, ny)) {
+            npc.wx = nx;
+            npc.wy = ny;
+            npc.tx = npc.wx / 16;
+            npc.ty = npc.wy / 16;
+            npc.animTimer++;
+            if (npc.animTimer >= 12) {
+              npc.animTimer = 0;
+              npc.animFrame = npc.animFrame === 1 ? 2 : 1;
+            }
+          } else {
+            // Smoothly pick a new direction or pause idle if blocked
+            npc.moveState = "idle";
+            npc.animFrame = 0;
+            npc.stateTimer = 40 + Math.floor(Math.random() * 60);
+          }
+        } else {
+          npc.animFrame = 0;
+        }
+      }
+    }
+
+    /*************************************************************************
+     * 5. GAME STATE, QUEST VALIDATION & LOCALSTORAGE SAVE SYSTEM
      *************************************************************************/
     const STORAGE_KEY = "path_of_faith_save_v1";
 
@@ -3815,30 +4576,25 @@
         level: 1,
         exp: 0,
         expToNext: 100,
-        faithScore: 10, // Fictional gameplay wisdom score
+        faithScore: 0,
         currentRegion: 1,
         unlockedRegions: [1],
         unlockAllRegionsMode: false,
-        playerPos: { x: 12 * 16, y: 14 * 16, dir: "up" },
+        restoredChapters: [],
+        playerPos: { x: 12 * 16, y: 14 * 16, dir: "down" },
         inventory: ["book_of_wisdom"],
         discoveredItems: ["book_of_wisdom"],
-        restoredChapters: [],
         unlockedCodex: ["codex_ch1_ulilalbab"],
         unlockedAchievements: ["ach_first_step"],
         activeQuestId: "q_main_ch1",
-        playtimeSeconds: 0,
-        endingCompleted: false,
-        finalChoiceId: null,
-        exploredCells: {}, // regionId -> array of "cx_cy" 4x4 tile chunks discovered
-        // Quest progress map: questId -> { step: number, stateId: string, completed: boolean }
         quests: {
-          q_main_ch1: { step: 0, stateId: "START", completed: false },
-          q_side_ch1: { step: 0, stateId: "START", completed: false },
-          q_main_ch2: { step: 0, stateId: "START", completed: false },
-          q_main_ch3: { step: 0, stateId: "START", completed: false },
-          q_main_ch4: { step: 0, stateId: "START", completed: false },
-          q_main_ch5: { step: 0, stateId: "START", completed: false },
-          q_final_ending: { step: 0, stateId: "LOCKED", completed: false }
+          q_main_ch1: { step: 0, completed: false, stateId: "NOT_STARTED" },
+          q_side_ch1: { step: 0, completed: false, stateId: "NOT_STARTED" },
+          q_main_ch2: { step: 0, completed: false, stateId: "NOT_STARTED" },
+          q_main_ch3: { step: 0, completed: false, stateId: "NOT_STARTED" },
+          q_main_ch4: { step: 0, completed: false, stateId: "NOT_STARTED" },
+          q_main_ch5: { step: 0, completed: false, stateId: "NOT_STARTED" },
+          q_final_ending: { step: 0, completed: false, stateId: "LOCKED" }
         },
         flags: {
           ch1_chest_opened: false,
@@ -3855,6 +4611,10 @@
           hall_scrolls_placed: false,
           hall_revelation_heard: false
         },
+        endingCompleted: false,
+        finalChoiceId: null,
+        playtimeSeconds: 0,
+        exploredCells: {},
         settings: {
           scanlines: false
         }
@@ -3863,148 +4623,120 @@
 
     let state = createDefaultState();
 
-    // Verify if all 5 main chapters are completed and all 5 missing book sections are collected
     function areAllFiveChaptersCompleted() {
       if (!state || !state.quests) return false;
-      const requiredQuests = ["q_main_ch1", "q_main_ch2", "q_main_ch3", "q_main_ch4", "q_main_ch5"];
-      const requiredScrolls = ["chapter_1_scroll", "chapter_2_scroll", "chapter_3_scroll", "chapter_4_scroll", "chapter_5_scroll"];
-      const allQuestsDone = requiredQuests.every(qId => state.quests[qId] && state.quests[qId].completed);
-      const allChaptersRestored = [1, 2, 3, 4, 5].every(ch => state.restoredChapters && state.restoredChapters.includes(ch));
-      const allScrollsOwned = requiredScrolls.every(sId =>
-        (state.inventory && state.inventory.includes(sId)) ||
-        (state.flags && state.flags.hall_scrolls_placed) ||
-        state.endingCompleted
+      const allMainDone =
+        state.quests.q_main_ch1?.completed &&
+        state.quests.q_main_ch2?.completed &&
+        state.quests.q_main_ch3?.completed &&
+        state.quests.q_main_ch4?.completed &&
+        state.quests.q_main_ch5?.completed;
+      const requiredScrolls = [
+        "chapter_1_scroll",
+        "chapter_2_scroll",
+        "chapter_3_scroll",
+        "chapter_4_scroll",
+        "chapter_5_scroll"
+      ];
+      const hasAllScrolls = requiredScrolls.every(
+        s => state.inventory.includes(s) || state.restoredChapters.includes(parseInt(s.split("_")[1], 10))
       );
-      return allQuestsDone && allChaptersRestored && allScrollsOwned;
+      return Boolean(allMainDone && hasAllScrolls && state.restoredChapters.length >= 5);
     }
 
-    // Prevent quest softlocks and self-heal any out-of-order or legacy saved states
+    // Self-healing quest state validator to prevent softlocks and migrate older saves
     function validateAndSyncQuests() {
-      if (!state || !state.quests || !state.flags) return;
+      if (!state) return;
+      if (!state.flags) state.flags = createDefaultState().flags;
+      if (!state.quests) state.quests = createDefaultState().quests;
+      if (!Array.isArray(state.inventory)) state.inventory = ["book_of_wisdom"];
+      if (!Array.isArray(state.discoveredItems)) state.discoveredItems = [...state.inventory];
+      if (!Array.isArray(state.restoredChapters)) state.restoredChapters = [];
+      if (!Array.isArray(state.unlockedRegions)) state.unlockedRegions = [1];
+      if (!state.exploredCells) state.exploredCells = {};
 
-      // Ensure all quest objects & flags exist
-      const defaults = createDefaultState();
-      state.flags = Object.assign({}, defaults.flags, state.flags);
-      Object.keys(defaults.quests).forEach(qKey => {
-        if (!state.quests[qKey]) {
-          state.quests[qKey] = Object.assign({}, defaults.quests[qKey]);
-        }
+      // Ensure all quest objects exist
+      const defQuests = createDefaultState().quests;
+      Object.keys(defQuests).forEach(k => {
+        if (!state.quests[k]) state.quests[k] = { ...defQuests[k] };
       });
-      if (!Array.isArray(state.discoveredItems)) {
-        state.discoveredItems = [...state.inventory];
-      }
-      state.inventory.forEach(itemId => {
-        if (!state.discoveredItems.includes(itemId)) {
-          state.discoveredItems.push(itemId);
-        }
-      });
-      if (typeof state.playtimeSeconds !== "number") state.playtimeSeconds = 0;
-      if (!state.exploredCells || typeof state.exploredCells !== "object") {
-        state.exploredCells = {};
-      }
 
-      // --- CHAPTER 1 MAIN QUEST STATE VALIDATION ---
+      // Chapter 1 Main Quest State Synchronization
       const q1 = state.quests.q_main_ch1;
       if (!q1.completed) {
-        const hasLensItem = state.inventory.includes("astrolabe_lens");
-        const hasStarChart = state.inventory.includes("ulil_albab_starchart");
-
-        if (state.flags.ch1_zahra_decoded || hasStarChart) {
+        if (state.inventory.includes("ulil_albab_starchart") || state.flags.ch1_zahra_decoded) {
           q1.step = Math.max(q1.step, 6);
           q1.stateId = "FINAL_REFLECTION";
         } else if (state.flags.ch1_telescope_used) {
-          state.flags.ch1_lens_installed = true;
-          state.flags.ch1_chest_opened = true;
-          // Consume lens if still lingering in inventory from legacy save
-          if (hasLensItem) {
-            state.inventory = state.inventory.filter(id => id !== "astrolabe_lens");
-          }
-          if (q1.step < 4) {
-            q1.step = 4;
-          }
+          q1.step = Math.max(q1.step, 4);
           q1.stateId = q1.step >= 5 ? "CONSULT_ZAHRA" : "TELESCOPE_EXAMINED";
         } else if (state.flags.ch1_lens_installed) {
-          state.flags.ch1_chest_opened = true;
-          if (hasLensItem) {
-            state.inventory = state.inventory.filter(id => id !== "astrolabe_lens");
-          }
-          q1.step = 3;
+          q1.step = Math.max(q1.step, 3);
           q1.stateId = "LENS_INSTALLED";
-        } else if (state.flags.ch1_chest_opened || hasLensItem) {
-          state.flags.ch1_chest_opened = true;
-          if (!hasLensItem) {
-            state.inventory.push("astrolabe_lens");
-          }
-          q1.step = 2;
+        } else if (state.flags.ch1_chest_opened || state.inventory.includes("astrolabe_lens")) {
+          q1.step = Math.max(q1.step, 2);
           q1.stateId = "LENS_FOUND";
-        } else if (q1.step === 1) {
-          q1.stateId = "FIND_LENS";
-        } else {
-          q1.stateId = "START";
         }
       } else {
         q1.stateId = "COMPLETED";
       }
 
-      // --- CHAPTER 1 SIDE QUEST STATE VALIDATION ---
+      // Chapter 1 Side Quest Synchronization
       const qs1 = state.quests.q_side_ch1;
       if (!qs1.completed && state.flags.ch1_lectern_read && qs1.step < 2) {
         qs1.step = 2;
         qs1.stateId = "LECTERN_READ";
       }
 
-      // --- CHAPTER 2 MAIN QUEST STATE VALIDATION ---
+      // Chapter 2 Main Quest Synchronization
       const q2 = state.quests.q_main_ch2;
       if (!q2.completed && (state.flags.ch2_ledger_found || state.inventory.includes("merchant_ledger")) && q2.step < 2) {
-        state.flags.ch2_ledger_found = true;
         q2.step = 2;
         q2.stateId = "LEDGER_FOUND";
       }
 
-      // --- CHAPTER 3 MAIN QUEST STATE VALIDATION ---
+      // Chapter 3 Main Quest Synchronization
       const q3 = state.quests.q_main_ch3;
       if (!q3.completed && state.flags.ch3_farhan_talked && q3.step < 2) {
         q3.step = 2;
         q3.stateId = "FARHAN_MEDIATED";
       }
 
-      // --- CHAPTER 4 MAIN QUEST STATE VALIDATION ---
+      // Chapter 4 Main Quest Synchronization
       const q4 = state.quests.q_main_ch4;
       if (!q4.completed && state.flags.ch4_lectern_read && q4.step < 2) {
         q4.step = 2;
         q4.stateId = "LECTERN_STUDIED";
       }
 
-      // --- CHAPTER 5 MAIN QUEST STATE VALIDATION ---
+      // Chapter 5 Main Quest Synchronization
       const q5 = state.quests.q_main_ch5;
       if (!q5.completed && state.flags.ch5_monument_read && q5.step < 2) {
         q5.step = 2;
         q5.stateId = "MONUMENT_STUDIED";
       }
 
-      // --- FINAL QUEST (THE LAST PAGE) & HALL OF WISDOM VALIDATION ---
+      // Final Quest (The Hall of Wisdom) Synchronization
       const qFinal = state.quests.q_final_ending;
       if (state.endingCompleted) {
         qFinal.completed = true;
         qFinal.step = 3;
         qFinal.stateId = "COMPLETED";
-        if (!state.unlockedRegions.includes(6)) state.unlockedRegions.push(6);
       } else if (areAllFiveChaptersCompleted()) {
         if (!state.unlockedRegions.includes(6)) {
           state.unlockedRegions.push(6);
         }
         if (state.flags.hall_revelation_heard) {
-          qFinal.step = 3;
+          qFinal.step = Math.max(qFinal.step, 3);
           qFinal.stateId = "FINAL_CHOICE_READY";
         } else if (state.flags.hall_scrolls_placed) {
-          qFinal.step = 2;
+          qFinal.step = Math.max(qFinal.step, 2);
           qFinal.stateId = "BLANK_PAGE_REVEALED";
-        } else if (state.currentRegion === 6 || state.flags.hall_intro_seen) {
-          qFinal.step = 1;
+        } else if (state.flags.hall_intro_seen || state.currentRegion === 6) {
+          qFinal.step = Math.max(qFinal.step, 1);
           qFinal.stateId = "PLACE_FIVE_SCROLLS";
         } else {
-          qFinal.step = 0;
-          qFinal.stateId = "ENTER_HALL_OF_WISDOM";
+          qFinal.stateId = "READY_TO_ENTER_HALL";
         }
       }
     }
@@ -4377,6 +5109,37 @@
     // Trigger interaction with NPCs or Props
     function interactWithEntity(entity) {
       validateAndSyncQuests();
+
+      // Ambient wandering NPC greeting handler (purely environmental, never alters story/quests)
+      if (entity.isAmbient) {
+        const amb = activeAmbientNpcs.find(a => a.id === entity.id) || entity;
+        // Turn ambient NPC toward the player when greeted
+        const dx = state.playerPos.x - amb.wx;
+        const dy = state.playerPos.y - amb.wy;
+        if (Math.abs(dx) > Math.abs(dy)) {
+          amb.dir = dx > 0 ? "right" : "left";
+        } else {
+          amb.dir = dy > 0 ? "down" : "up";
+        }
+        amb.moveState = "idle";
+        amb.animFrame = 0;
+        amb.stateTimer = 90;
+
+        const greetings = amb.greetings || [];
+        const line = greetings[amb.greetingIndex % Math.max(1, greetings.length)] || {
+          id: "Semoga perjalananmu dipenuhi hikmah dan kedamaian!",
+          en: "May your journey be filled with wisdom and peace!"
+        };
+        amb.greetingIndex = (amb.greetingIndex + 1) % Math.max(1, greetings.length);
+
+        startDialogue(
+          amb.name,
+          amb.role || { id: "Warga Ardhana", en: "Resident of Ardhana" },
+          amb.palette || "amb_villager_m",
+          [{ text: line }]
+        );
+        return;
+      }
 
       if (entity.id === "npc_alfarisi") {
         interactAlFarisi();
@@ -6491,8 +7254,12 @@
       document.getElementById("ui-hud-btn-quests").textContent = t("quests");
       document.getElementById("ui-hud-btn-codex").textContent = t("codex");
       document.getElementById("ui-hud-btn-map").textContent = t("map");
-      const controlsHintEl = document.getElementById("ui-hud-controls-hint");
-      if (controlsHintEl) controlsHintEl.textContent = t("hudControlsHint");
+      const achTip = document.getElementById("ui-hud-btn-ach");
+      if (achTip) achTip.textContent = t("achievementsTooltip");
+      const audioTip = document.getElementById("ui-hud-btn-audio");
+      if (audioTip) audioTip.textContent = t("audioTooltip");
+      const settingsTip = document.getElementById("ui-hud-btn-settings");
+      if (settingsTip) settingsTip.textContent = t("settingsTooltip");
       const minimapLbl = document.getElementById("ui-hud-minimap-label");
       if (minimapLbl) minimapLbl.textContent = t("minimapLabel");
       document.getElementById("ui-touch-quest").textContent = t("touchQuest");
@@ -6635,6 +7402,14 @@
         }
       });
 
+      document.querySelectorAll("#hud-vertical-toolbar .hud-menu-btn").forEach(btn => {
+        if (btn.dataset.menu === tabName) {
+          btn.classList.add("active-tool");
+        } else {
+          btn.classList.remove("active-tool");
+        }
+      });
+
       renderModalContent(tabName);
     }
 
@@ -6644,6 +7419,9 @@
       const overlay = document.getElementById("menu-modal-overlay");
       overlay.classList.add("hidden");
       overlay.classList.remove("flex");
+      document.querySelectorAll("#hud-vertical-toolbar .hud-menu-btn").forEach(btn => {
+        btn.classList.remove("active-tool");
+      });
     }
 
     function renderModalContent(tabName) {
@@ -6975,6 +7753,7 @@
       state.playerPos.x = target.spawn.x * 16;
       state.playerPos.y = target.spawn.y * 16;
       state.playerPos.dir = "up";
+      initAmbientNpcsForRegion(regionId);
       ensureSafePlayerPosition();
       snapCameraToPlayer();
       markExploredAroundPlayer();
@@ -7003,7 +7782,8 @@
 
     window.toggleMuteUI = function() {
       const muted = sound.toggleMute();
-      document.getElementById("btn-hud-mute").textContent = muted ? "🔇" : "🔊";
+      const muteIcon = document.getElementById("hud-mute-icon") || document.getElementById("btn-hud-mute");
+      if (muteIcon) muteIcon.textContent = muted ? "🔇" : "🔊";
       const modalBtn = document.getElementById("modal-mute-btn");
       if (modalBtn) modalBtn.textContent = muted ? t("settingsUnmuteBtn") : t("settingsMuteBtn");
     };
@@ -7436,7 +8216,7 @@
       let best = null;
       let bestDist = 28;
 
-      // Prioritize NPCs so decorative props nearby never block talking to them
+      // 1. Prioritize Main Story / Regional NPCs first
       for (const n of reg.npcs) {
         const cx = n.tx * 16 + 8;
         const cy = n.ty * 16 + 8;
@@ -7449,6 +8229,7 @@
         }
       }
 
+      // 2. Check Interactive Props
       for (const p of reg.props) {
         const cx = p.tx * 16 + ((p.w || 1) * 8);
         const cy = p.ty * 16 + ((p.h || 1) * 8);
@@ -7460,6 +8241,20 @@
         if (d < threshold) {
           bestDist = d;
           best = { ...p, isProp: true };
+        }
+      }
+
+      // 3. Check Ambient Wandering NPCs (never override closer main story NPCs or quest objects)
+      for (const amb of activeAmbientNpcs) {
+        const cx = amb.wx + 8;
+        const cy = amb.wy + 8;
+        const dProbe = Math.hypot(probeX - cx, probeY - cy);
+        const dCenter = Math.hypot(px - cx, py - cy);
+        const d = Math.min(dProbe, dCenter);
+        const threshold = best ? bestDist - 3 : bestDist;
+        if (d < threshold) {
+          bestDist = d;
+          best = amb;
         }
       }
 
@@ -7551,6 +8346,9 @@
       }
 
       if (!isGameRunning || activeDialogue || currentModalTab) return;
+
+      // Update ambient wandering townsfolk across the current region
+      updateAmbientNpcs();
 
       let dx = 0;
       let dy = 0;
@@ -7896,8 +8694,27 @@
         });
       }
 
-      // Player Character
-      const playerSprite = art.getCharacterSprite(state.cloak, state.playerPos.dir, walkFrame);
+      // Ambient Wandering Residents (Frustum-Culled, Y-Sorted, No Quest Marker)
+      for (const amb of activeAmbientNpcs) {
+        if (
+          amb.wx < camX - 24 ||
+          amb.wx > camX + VIEW_W + 24 ||
+          amb.wy < camY - 24 ||
+          amb.wy > camY + VIEW_H + 24
+        ) {
+          continue;
+        }
+        const ambSprite = art.getCharacterSprite(amb.palette, amb.dir || "down", amb.animFrame || 0);
+        renderables.push({
+          ySort: amb.wy + 15,
+          draw: () => {
+            ctx.drawImage(ambSprite, Math.round(amb.wx), Math.round(amb.wy));
+          }
+        });
+      }
+
+      // Player Character (Distinctive Protagonist Sprite with Adventurer Pack & Circlet)
+      const playerSprite = art.getCharacterSprite(`player_${state.cloak}`, state.playerPos.dir, walkFrame);
       renderables.push({
         ySort: state.playerPos.y + 15,
         draw: () => {
@@ -8397,6 +9214,7 @@
 
       isGameRunning = true;
       const reg = REGIONS[state.currentRegion] || REGIONS[1];
+      initAmbientNpcsForRegion(state.currentRegion);
       ensureSafePlayerPosition();
       snapCameraToPlayer();
       markExploredAroundPlayer();
@@ -8407,7 +9225,7 @@
         startDialogue(
           { id: "Kitab Kebijaksanaan", en: "The Book of Wisdom" },
           { id: "Prolog — Dunia Ardhana", en: "Prologue — Ardhana" },
-          state.cloak,
+          `player_${state.cloak}`,
           [
             {
               text: {
@@ -8417,8 +9235,8 @@
             },
             {
               text: {
-                id: "Saat ini kamu berada di Bab 1: Kota Ilmu Pengetahuan. Berjalanlah menyusuri alun-alun batu menggunakan tombol [WASD] atau [Tombol Panah], lalu tekan [E] untuk berbicara dengan Master Al-Farisi di depan Observatorium Agung!",
-                en: "You stand in Chapter 1: The City of Knowledge. Walk up the stone plaza using [WASD] or [Arrow Keys] and press [E] to speak with Master Al-Farisi in front of the Grand Observatory!"
+                id: "Saat ini kamu berada di Bab 1: Kota Ilmu Pengetahuan. Temuilah Master Al-Farisi di depan Observatorium Agung di sebelah utara alun-alun untuk memulai pencarianmu!",
+                en: "You stand in Chapter 1: The City of Knowledge. Seek out Master Al-Farisi in front of the Grand Observatory at the northern plaza to begin your quest!"
               }
             }
           ]
